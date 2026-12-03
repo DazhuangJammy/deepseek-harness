@@ -19,7 +19,7 @@ import { de, en, es, fr, ja, NS, pt, ru, zh, type DesktopPackagerLocaleKey } fro
 export type { DesktopPackagerTabInjected, DesktopPackagerTabProps } from './DesktopPackagerTab.tsx'
 export type { DesktopPackagerLocaleKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Desktop packager Settings and command copy. */
     'settings.desktopPackager': DesktopPackagerLocaleKey

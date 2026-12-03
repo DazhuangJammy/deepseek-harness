@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   BrandSettingsCard, OfficialBrandMark, OfficialBrandName, OfficialHeroBrandMark,
 } from '../src/client/Brand.tsx'
@@ -133,16 +133,6 @@ describe('official brand mark and name', () => {
     )
     expect(sized.container.querySelector('img')?.getAttribute('height')).toBe('28')
     sized.unmount()
-
-    const classed = render(
-      <OfficialHeroBrandMark
-        size={28}
-        className="hero-mark"
-        useBrand={bindSnapshotSelector(brandStoreOf({ enabled: true, icon: 'https://x/logo.png' }))}
-      />,
-    )
-    expect(classed.container.querySelector('img')?.className).toContain('hero-mark')
-    classed.unmount()
 
     const blankIcon = render(
       <OfficialHeroBrandMark size={28} useBrand={bindSnapshotSelector(brandStoreOf({ enabled: true }))} />,

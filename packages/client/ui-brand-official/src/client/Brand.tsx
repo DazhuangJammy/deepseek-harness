@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { BrandWordmark, Button, FishLogo, IconChevronDownOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { BrandWordmark, Button, FishLogo, IconChevronDownOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { HeroBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { BrandSettings } from '../brand-settings.ts'
@@ -50,10 +50,10 @@ export function OfficialBrandMark({ size, useBrand }: SidebarBrandMarkOwnerProps
  * @param props - Host-supplied hero geometry and the accepted brand source.
  * @returns the configured image, or null during a same-frame settings withdrawal.
  */
-export function OfficialHeroBrandMark({ size, className, useBrand }: HeroBrandMarkOwnerProps & BrandProps) {
+export function OfficialHeroBrandMark({ size, useBrand }: HeroBrandMarkOwnerProps & BrandProps) {
   const brand = useBrand?.(value => value) ?? DEFAULT_BRAND_SETTINGS
   if (!brand.enabled || brand.icon.trim() === '') return null
-  return <img className={className === undefined ? css.mark : `${css.mark} ${className}`} src={brand.icon} width={size} height={size} alt="" />
+  return <img className={css.mark} src={brand.icon} width={size} height={size} alt="" />
 }
 
 /**

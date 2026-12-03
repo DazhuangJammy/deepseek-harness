@@ -5,8 +5,8 @@ import type {
   ConversationNode, ConvViewProps, PartialAssistant,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import { IconLightOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { IconLightOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { LearningKey, TermKey } from './locales.ts'
 import css from './LearningView.module.css'
 

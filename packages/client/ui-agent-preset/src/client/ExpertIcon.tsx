@@ -5,7 +5,7 @@ import type { ExpertIcon } from '@deepseek-ai/dsh-agent-preset-registry/types'
 import {
   IconCodeOutlineRegular, IconDataOutlineRegular, IconProjectAddOutlineRegular,
   IconSkillOutlineRegular, IconSparkleRegular, type IconProps,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Stable picker order. */
 export const EXPERT_ICONS: readonly ExpertIcon[] = [

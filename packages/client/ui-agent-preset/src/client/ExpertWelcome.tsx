@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { expertIcon } from './ExpertIcon.tsx'
 import type { ExpertUiState } from './expert-store.ts'
 import css from './ExpertWelcome.module.css'

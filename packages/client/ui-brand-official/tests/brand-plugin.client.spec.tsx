@@ -46,6 +46,8 @@ async function bench(options: BenchOptions = {}): Promise<Bench> {
   if (options.env !== undefined) vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', options.env)
   const ctx = new Context()
   await ctx.plugin(SlotRegistry).await()
+  // The whale paints with the theme hook, so the plugin's declared theme injection must resolve.
+  ctx.provide('theme', {} as never)
   if (options.configForms !== undefined) ctx.provide('configForms', options.configForms as never)
   if (options.locale !== undefined) ctx.provide('locale', options.locale as never)
   const slots = ctx.get('slots') as SlotRegistry

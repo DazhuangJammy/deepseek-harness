@@ -9,7 +9,7 @@ kind: persistence-change
 
 ## 概述
 
-在上游 2026-11-19-cua-input-notices 记录之后，重新确认 fork 的专家优化来源 kind 为终端变更。专家优化子代理触及的四个带消息根会暴露该仅归因 kind；kind 本身、其字面判别式以及所有读取方对它的处理都没有变化。
+在上游 2026-11-24-todo-reminder-source 记录之后，重新确认 fork 的专家优化来源 kind 为终端变更。专家优化子代理触及的四个带消息根会暴露该仅归因 kind；kind 本身、其字面判别式以及所有读取方对它的处理都没有变化。
 
 ## 目录
 
@@ -27,20 +27,20 @@ id: 2026-11-26-expert-refinement-attribution
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-11-19-cua-input-notices"
-    after: "3370d8e83e5de7055061399d1e170fe22f7510efe13f0d97314a8acb576a8536"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "ec898b260d29ae34c8151cf50211a18eecac00a1ac988f6b0fcfd2c59c9a1f37"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-11-19-cua-input-notices"
-    after: "b4759e278597dab7aa4da0c4935b4556b607f2ba8545971cee2d4754ec2da51d"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "fa0cebb70534d2eb4ea761b9d68dbf077773549a3d507251c34fce4a51fa0de7"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-11-19-cua-input-notices"
-    after: "de8359f166debdafe6e2e9f2f00285052665652624074cb73674e445b71d006c"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "0623ed1629e1fb0c8eeaa0ae359fdd3cf9e4b7c83a0bcef6810114effeca88de"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-11-19-cua-input-notices"
-    after: "4df806650578c1e9ec4c37d82f2a45ade20369f903d2d1c03737116fe854b29b"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "fe39c0d1c583f981cc2f7d351f72b679155ac587b9245bf062cbb0c202596732"
     decision: same-version
 ```
 

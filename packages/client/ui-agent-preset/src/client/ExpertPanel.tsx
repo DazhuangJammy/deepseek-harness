@@ -6,11 +6,11 @@ import type { SessionReference } from '@deepseek-ai/dsh-api-session-controller/c
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ExpertIcon, ExpertOptimizationProposal } from '@deepseek-ai/dsh-agent-preset-registry/types'
-import type { InjectFace, PropsFixedSessionSlots, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsFixedSessionSlots, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   Button, IconCheckOutlineRegular, IconChevronLeftOutlineRegular, IconEditOutlineRegular,
   IconLoadingOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconStopFillRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { EXPERT_ICONS, expertIcon } from './ExpertIcon.tsx'
 import { expertDraftChanged, type ExpertDraft, type ExpertUiState } from './expert-store.ts'
 import css from './ExpertPanel.module.css'
@@ -384,6 +384,7 @@ export function ExpertPanel(props: ExpertPanelProps): ReactNode {
             slot="conversation.view"
             owner={{
               inspectCall: undefined,
+              inspectRequest: undefined,
               viewRequest: null,
               openView: () => undefined,
               completeViewRequest: () => undefined,

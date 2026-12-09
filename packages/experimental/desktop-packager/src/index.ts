@@ -291,10 +291,11 @@ export class DesktopPackagerService extends TypertRemoteService {
       const outcome = await handle.done
       if (outcome.exitCode === 0) return { ok: true }
       const detail = handle.collected.stderr?.readFrom(0).text.trim()
+      const exit = outcome.exitCode === null ? 'a signal' : String(outcome.exitCode)
       return {
         ok: false,
         error: detail === undefined || detail === ''
-          ? `the file manager opener exited with ${outcome.exitCode === null ? 'a signal' : String(outcome.exitCode)}`
+          ? `the file manager opener exited with ${exit}`
           : detail,
       }
     } catch (error) {

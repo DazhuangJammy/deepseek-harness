@@ -1,6 +1,6 @@
 /** Expert roster, prompt editor, version ledger, and refinement comparison. */
 
-import { useEffect, type ReactNode } from 'react'
+import { useCallback, useEffect, type ReactNode } from 'react'
 import { diffWordsWithSpace, type Change } from 'diff'
 import type { SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -45,7 +45,7 @@ function IconChoice({ icon, selected, disabled, onSelect, label }: {
   icon: ExpertIcon
   selected: boolean
   disabled: boolean
-  onSelect: () => void
+  onSelect: (icon: ExpertIcon) => void
   label: string
 }): ReactNode {
   const Icon = expertIcon(icon)
@@ -57,7 +57,7 @@ function IconChoice({ icon, selected, disabled, onSelect, label }: {
         aria-label={label}
         aria-pressed={selected}
         disabled={disabled}
-        onClick={onSelect}
+        onClick={() => { onSelect(icon) }}
       >
         <Icon />
       </button>
@@ -73,10 +73,15 @@ function Editor({ state, actions, t }: {
   const { draft } = state
   const create = state.kind === 'create'
   const changed = state.kind === 'create' || expertDraftChanged(state.document, draft)
-  const saveLabel = state.saving
-    ? t('expert.saving')
-    : state.saved && !changed ? t('expert.saved') : t('expert.save')
+  let saveLabel: string
+  if (state.saving) saveLabel = t('expert.saving')
+  else if (state.saved && !changed) saveLabel = t('expert.saved')
+  else saveLabel = t('expert.save')
   const title = create ? t('expert.create') : t('expert.edit', { name: state.document.name })
+  const selectIcon = useCallback((icon: ExpertIcon) => {
+    actions.patchDraft({ icon: draft.icon === icon ? undefined : icon })
+  }, [actions, draft.icon])
+  const save = useCallback(() => { void actions.save() }, [actions])
   return (
     <div className={css.page}>
       <header className={css.header}>
@@ -109,7 +114,7 @@ function Editor({ state, actions, t }: {
                 selected={draft.icon === icon}
                 disabled={state.saving}
                 label={t(`expert.icon.${icon}`)}
-                onSelect={() => { actions.patchDraft({ icon: draft.icon === icon ? undefined : icon }) }}
+                onSelect={selectIcon}
               />
             ))}
           </div>
@@ -141,7 +146,7 @@ function Editor({ state, actions, t }: {
           <Button
             icon={state.saving ? <IconLoadingOutlineRegular className={css.spinning} /> : <IconCheckOutlineRegular />}
             disabled={state.saving || !changed || draft.name.trim() === '' || draft.prompt.trim() === ''}
-            onClick={() => { void actions.save() }}
+            onClick={save}
           >
             <span aria-live="polite">{saveLabel}</span>
           </Button>
@@ -183,6 +188,7 @@ function VersionReview({ state, actions, t }: {
 }): ReactNode {
   const review = state.versionReview
   const version = review.status === 'ready' ? review.comparison.version.version : review.version
+  const retry = useCallback(() => { void actions.openVersion(version) }, [actions, version])
   return (
     <div className={css.page}>
       <header className={css.header}>
@@ -204,7 +210,7 @@ function VersionReview({ state, actions, t }: {
         <div className={css.center} role="alert">
           <strong>{t('expert.versionLoadFailed')}</strong>
           <span>{review.error}</span>
-          <Button variant="outline" onClick={() => { void actions.openVersion(review.version) }}>{t('retry')}</Button>
+          <Button variant="outline" onClick={retry}>{t('retry')}</Button>
         </div>
       )}
       {review.status === 'ready' && (() => {
@@ -287,6 +293,7 @@ function Review({ proposal, revisedPrompt, accepting, error, actions, t }: {
 }): ReactNode {
   const changes = diffWordsWithSpace(proposal.originalPrompt, revisedPrompt)
   const changed = proposal.status === 'changed'
+  const accept = useCallback(() => { void actions.accept() }, [actions])
   return (
     <div className={css.page}>
       <header className={css.reviewHeader}>
@@ -319,7 +326,7 @@ function Review({ proposal, revisedPrompt, accepting, error, actions, t }: {
           <Button
             icon={accepting ? <IconLoadingOutlineRegular className={css.spinning} /> : <IconCheckOutlineRegular />}
             disabled={accepting || revisedPrompt.trim() === '' || revisedPrompt === proposal.originalPrompt}
-            onClick={() => { void actions.accept() }}
+            onClick={accept}
           >
             {accepting ? t('expert.accepting') : t('expert.accept')}
           </Button>

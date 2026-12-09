@@ -1,5 +1,5 @@
 /** A teaching-oriented projection over the existing Chat target snapshot. */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import type {
   ConversationNode, ConvViewProps, PartialAssistant,
@@ -184,7 +184,8 @@ function recordFromNode(node: ConversationNode, t: (key: LearningKey) => string)
       return { id: `tool-${node.seq}`, kind: 'tool', stage: 'capabilities', tone: node.isError ? 'error' : 'tool', badge: node.isError ? 'kind.error' : 'kind.tool', title: node.call?.name === undefined ? t('event.tool') : `${t('event.tool')} · ${node.call.name}`, summary: output, observed: { input, output }, seq: node.seq, component: observedComponent('component.tool', node.call?.name ?? node.callId, node.call === null ? 'graph.evidence.callId' : 'graph.evidence.toolName'), detail: recordDetail('tool') }
     }
     case 'command': {
-      const input = node.name === null ? t('graph.notAvailable') : `${node.name}${node.args === null ? '' : ` ${node.args}`}`
+      const args = node.args === null ? '' : ` ${node.args}`
+      const input = node.name === null ? t('graph.notAvailable') : `${node.name}${args}`
       const output = node.outcome?.text ?? t('record.fallback.command')
       return { id: `command-${node.seq}`, kind: 'command', stage: 'capabilities', tone: node.outcome?.kind === 'error' ? 'error' : 'tool', badge: node.outcome?.kind === 'error' ? 'kind.error' : 'kind.tool', title: node.name === null ? t('event.command') : `${t('event.command')} · ${node.name}`, summary: output, observed: { input, output }, seq: node.seq, component: observedComponent('component.command', node.name ?? t('graph.notAvailable'), 'graph.evidence.commandName'), detail: recordDetail('command') }
     }
@@ -263,6 +264,8 @@ export function LearningView({ useConversation, useSession, t }: ConvViewProps &
     setDictionaryOpen(false)
     setSelectedTerm(term)
   }
+  const closeDictionary = useCallback(() => { setDictionaryOpen(false) }, [])
+  const closeTerm = useCallback(() => { setSelectedTerm(null) }, [])
 
   return (
     <main className={css.root}>
@@ -321,11 +324,11 @@ export function LearningView({ useConversation, useSession, t }: ConvViewProps &
         <div className={css.glossaryPreview}>{GLOSSARY_TERMS.slice(0, 5).map(term => <button className={css.termButton} key={term} type="button" aria-haspopup="dialog" aria-label={`${t('glossary.termPrefix')}：${t(term)}`} onClick={() => { openTerm(term) }}>{t(term)}</button>)}</div>
       </section>
 
-      <Modal open={dictionaryOpen} onClose={() => { setDictionaryOpen(false) }} title={t('glossary.indexTitle')} closeLabel={t('glossary.close')} description={t('glossary.description')} className={css.dictionaryModal} contentClassName={css.dictionaryModalContent}>
+      <Modal open={dictionaryOpen} onClose={closeDictionary} title={t('glossary.indexTitle')} closeLabel={t('glossary.close')} description={t('glossary.description')} className={css.dictionaryModal} contentClassName={css.dictionaryModalContent}>
         <div className={css.dictionaryGrid}>{GLOSSARY_TERMS.map(term => <button className={css.dictionaryTerm} key={term} type="button" aria-label={t(term)} onClick={() => { openTerm(term) }}><strong>{t(term)}</strong><span>{t(GLOSSARY[term].meaning)}</span></button>)}</div>
       </Modal>
 
-      <Modal open={selectedTerm !== null} onClose={() => { setSelectedTerm(null) }} title={selectedTerm === null ? t('glossary.indexTitle') : `${t('glossary.termPrefix')} · ${t(selectedTerm)}`} closeLabel={t('glossary.close')} description={t('glossary.description')} className={css.glossaryModal} contentClassName={css.glossaryModalContent}>
+      <Modal open={selectedTerm !== null} onClose={closeTerm} title={selectedTerm === null ? t('glossary.indexTitle') : `${t('glossary.termPrefix')} · ${t(selectedTerm)}`} closeLabel={t('glossary.close')} description={t('glossary.description')} className={css.glossaryModal} contentClassName={css.glossaryModalContent}>
         {selectedTerm === null || glossary === undefined ? null : <div className={css.glossaryDialog}>{(['analogy', 'meaning', 'owner', 'partners', 'location'] as const).map(field => <div className={css.glossaryRow} key={field}><strong>{t(`glossary.${field}`)}</strong><p>{t(glossary[field])}</p></div>)}</div>}
       </Modal>
     </main>

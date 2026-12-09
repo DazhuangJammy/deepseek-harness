@@ -202,8 +202,13 @@ export class AgentPresetRegistry extends TypertRemoteService {
     // Advisory, not fatal: a synchronous `agent/created` listener that throws
     // VETOES publication, and composing an agent outside the roster is legal.
     ctx.on('agent/created', ({ agent }) => {
-      this.restoreExpertPromptOverride(agent)
-      this.admitRefinementChild(agent)
+      try {
+        this.restoreExpertPromptOverride(agent)
+        this.admitRefinementChild(agent)
+      } catch (error) {
+        // A composition outside the roster may carry a Session without data or a header.
+        ctx.logger.warn(`agent-presets: skipped expert admission for Session ${agent.id}: ${error instanceof Error ? error.message : String(error)}`)
+      }
     })
     ctx.on('agent/disposed', ({ agent }) => {
       const proposalId = this.expertProposalBySession.get(agent.id)

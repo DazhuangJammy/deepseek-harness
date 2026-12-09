@@ -56,7 +56,7 @@ function unavailable(sessionId: Agent['id'], reason: string): RemoteError<'exper
 }
 
 function evidenceFor(
-  agent: Agent,
+  agent: Pick<Agent, 'id'>,
   recent: readonly ExpertEvidenceMessage[],
   targetMessageId: MessageId,
 ): ExpertEvidenceMessage[] {
@@ -88,14 +88,14 @@ export function expertPromptRefinerRegistration(): SkillRegistration {
 
 /**
  * Frame one user-explicit skill invocation for a standard-mode child Agent.
- * @param agent - parent expert Agent whose evidence window is addressed.
+ * @param agent - parent expert Agent whose id addresses the evidence window.
  * @param expert - exact prompt version used by the selected answer.
  * @param recent - bounded visible human/assistant evidence.
  * @param targetMessageId - finalized answer ending the evidence window.
  * @returns the compact child prompt, injected context, and evidence sequences used by the run.
  */
 export function buildExpertOptimizationTask(
-  agent: Agent,
+  agent: Pick<Agent, 'id'>,
   expert: ExpertDocument,
   recent: readonly ExpertEvidenceMessage[],
   targetMessageId: MessageId,

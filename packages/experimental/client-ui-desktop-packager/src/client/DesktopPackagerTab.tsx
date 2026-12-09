@@ -102,7 +102,7 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
   }, [running, refresh])
 
   /** Run one injected operation, surfacing its failure without losing the last status. */
-  const run = async (operation: () => Promise<DesktopPackagerStatus>): Promise<void> => {
+  const run = useCallback(async (operation: () => Promise<DesktopPackagerStatus>): Promise<void> => {
     setBusy(true)
     try {
       setCurrent(await operation())
@@ -112,9 +112,9 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
     } finally {
       setBusy(false)
     }
-  }
+  }, [])
 
-  const confirmBuild = async (): Promise<void> => {
+  const confirmBuild = useCallback(async (): Promise<void> => {
     setBusy(true)
     try {
       const result = await start()
@@ -127,9 +127,9 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
     } finally {
       setBusy(false)
     }
-  }
+  }, [start])
 
-  const showInFolder = async (): Promise<void> => {
+  const showInFolder = useCallback(async (): Promise<void> => {
     setBusy(true)
     try {
       const result = await reveal()
@@ -139,18 +139,30 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
     } finally {
       setBusy(false)
     }
-  }
+  }, [reveal])
 
-  const copyPath = async (path: string): Promise<void> => {
+  const copyPath = useCallback(async (path: string): Promise<void> => {
     try {
       await navigator.clipboard.writeText(path)
       setFailure(undefined)
     } catch (error) {
       setFailure(error instanceof Error ? error.message : String(error))
     }
-  }
+  }, [])
 
   const artifactPath = current?.artifactPath
+  const startBuild = useCallback(() => { setConfirming(true) }, [])
+  const cancelBuild = useCallback(() => { void run(cancel) }, [cancel, run])
+  const revealFolder = useCallback(() => { void showInFolder() }, [showInFolder])
+  const copyArtifact = useCallback(() => {
+    if (artifactPath === undefined) return
+    void copyPath(artifactPath)
+  }, [artifactPath, copyPath])
+  const cancelConfirm = useCallback(() => {
+    setConfirming(false)
+    setAcknowledged(false)
+  }, [])
+  const confirm = useCallback(() => { void confirmBuild() }, [confirmBuild])
 
   return (
     <div className={css.section}>
@@ -184,14 +196,14 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
         <Button
           variant="primary"
           disabled={busy || running}
-          onClick={() => { setConfirming(true) }}
+          onClick={startBuild}
         >
           {t('start')}
         </Button>
         <Button
           variant="outline"
           disabled={busy || !running}
-          onClick={() => { void run(async () => await cancel()) }}
+          onClick={cancelBuild}
         >
           {t('cancel')}
         </Button>
@@ -199,7 +211,7 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
           variant="outline"
           disabled={busy}
           data-desktop-reveal
-          onClick={() => { void showInFolder() }}
+          onClick={revealFolder}
         >
           {t('reveal')}
         </Button>
@@ -212,7 +224,7 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
         <p className={css.artifact}>
           <span>{t('artifactLabel')}</span>
           <code data-desktop-artifact>{artifactPath}</code>
-          <Button size="sm" disabled={busy} onClick={() => { void copyPath(artifactPath) }}>{t('copyPath')}</Button>
+          <Button size="sm" disabled={busy} onClick={copyArtifact}>{t('copyPath')}</Button>
         </p>
       )}
 
@@ -234,11 +246,8 @@ export function DesktopPackagerTab({ status, start, cancel, reveal, t }: Desktop
         acknowledged={acknowledged}
         disabled={busy}
         onAcknowledgedChange={setAcknowledged}
-        onCancel={() => {
-          setConfirming(false)
-          setAcknowledged(false)
-        }}
-        onConfirm={() => { void confirmBuild() }}
+        onCancel={cancelConfirm}
+        onConfirm={confirm}
       />
     </div>
   )

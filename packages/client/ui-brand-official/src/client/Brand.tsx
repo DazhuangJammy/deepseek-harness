@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { BrandWordmark, Button, FishLogo, IconChevronDownOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -78,6 +78,7 @@ export function BrandSettingsCard({ t, useBrand, useEditor, edit, save, reset }:
   const [open, setOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const fileInput = useRef<HTMLInputElement | null>(null)
+  const pickIcon = useCallback(() => { fileInput.current?.click() }, [])
   const previewName = draft.enabled && draft.name.trim() !== '' ? draft.name : t('preview')
   const upload = (file: File): void => {
     if (!file.type.startsWith('image/')) return
@@ -118,7 +119,7 @@ export function BrandSettingsCard({ t, useBrand, useEditor, edit, save, reset }:
           <span>{t('icon')}</span>
           <div className={css.iconRow}>
             <input value={draft.icon.startsWith('data:') ? '' : draft.icon} disabled={saving || !draft.enabled} placeholder={t('iconPlaceholder')} onChange={(event) => { edit({ icon: event.target.value }) }} />
-            <Button variant="outline" size="sm" disabled={saving || !draft.enabled || uploading} onClick={() => { fileInput.current?.click() }}>{uploading ? t('uploading') : t('upload')}</Button>
+            <Button variant="outline" size="sm" disabled={saving || !draft.enabled || uploading} onClick={pickIcon}>{uploading ? t('uploading') : t('upload')}</Button>
             <input
               ref={fileInput}
               className={css.fileInput}

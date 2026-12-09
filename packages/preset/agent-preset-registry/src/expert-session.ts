@@ -112,12 +112,14 @@ export function expertRefinementProjectionDefinition(
         }
         case 'assistant/message': {
           const text = visibleTextOf(event.data.message)
-          return text.trim() === '' ? state : append(state, {
+          if (text.trim() === '') return state
+          const prompt = state.activePrompt === null ? {} : { prompt: state.activePrompt }
+          return append(state, {
             seq: event.seq,
             role: 'assistant',
             text,
             messageId: event.data.message.id,
-            ...state.activePrompt === null ? {} : { prompt: state.activePrompt },
+            ...prompt,
           })
         }
         case 'expert/prompt-applied':

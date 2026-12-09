@@ -482,13 +482,10 @@ export class ExpertUiController {
     this.optimizationRuns.get(sessionId)?.abort()
     this.optimizationRuns.delete(sessionId)
     const current = this.store.getSnapshot().optimizations.get(sessionId)
-    const proposalId = current?.status === 'running'
-      ? current.proposalId
-      : current?.status === 'ready'
-        ? current.proposal.proposalId
-        : current?.status === 'failed'
-          ? current.proposalId
-          : undefined
+    let proposalId: ExpertProposalId | undefined
+    if (current?.status === 'running') proposalId = current.proposalId
+    else if (current?.status === 'ready') proposalId = current.proposal.proposalId
+    else if (current?.status === 'failed') proposalId = current.proposalId
     if (proposalId !== undefined) {
       this.pendingOutcomes.delete(proposalId)
       void this.ctx.remote.agentPresets.dismissExpertOptimization(sessionId, proposalId)

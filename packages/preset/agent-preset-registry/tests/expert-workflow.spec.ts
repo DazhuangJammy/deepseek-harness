@@ -14,7 +14,9 @@ import {
   createAssistantMessage, createSystemMessage, createUserMessage, LlmRuntime,
   type ContentBlock, MessageId,
 } from '@deepseek-ai/dsh-llm'
-import SessionStore, { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import * as Persona from '@deepseek-ai/dsh-persona'
@@ -86,6 +88,7 @@ async function workflowHarness(
   for (const name of ['shell', 'shellEnv', 'fs', 'subprocess']) ctx.provide(name as never, {} as never)
   provideWorkingDirectory(ctx)
   await ctx.plugin(LlmRuntime)
+  await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionStore)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SkillRegistry)
@@ -143,6 +146,7 @@ describe('expert optimization workflow', () => {
     }
     provideWorkingDirectory(ctx)
     await ctx.plugin(LlmRuntime)
+    await ctx.plugin(PersistedSessionDataService)
     await ctx.plugin(SessionStore)
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SkillRegistry)

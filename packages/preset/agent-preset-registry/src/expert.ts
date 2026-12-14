@@ -159,7 +159,7 @@ async function readMetadata(id: string, dir: string): Promise<ExpertMetadata | u
 async function readVersion(id: string, dir: string, version: number): Promise<ExpertVersion> {
   try {
     const parsed = versionSchema.parse(await readJson(versionRecordPath(dir, version)))
-    if (parsed.version !== version) throw new Error(`record names version ${String(parsed.version)}`)
+    if (parsed.version !== version) throw /* plain-error: the surrounding catch immediately rethrows this as the coded expert/invalid error with the same detail. */ new Error(`record names version ${String(parsed.version)}`)
     return parsed
   } catch (error) {
     throw expertInvalid(id, `cannot read version ${String(version)}: ${String(error)}`)

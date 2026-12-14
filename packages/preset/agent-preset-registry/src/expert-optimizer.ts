@@ -155,10 +155,10 @@ export function expertProposalFromOutput(
   maxPromptBytes: number,
 ): ExpertOptimizationProposal {
   const parsed = candidateSchema.safeParse(output)
-  if (!parsed.success) throw new Error('专家提示词优化结果不符合结构化输出要求')
+  if (!parsed.success) throw /* plain-error: the settle handler catches this validation failure and publishes its message as the failed outcome string. */ new Error('专家提示词优化结果不符合结构化输出要求')
   const candidate = parsed.data
   if (Buffer.byteLength(candidate.revisedPrompt, 'utf8') > maxPromptBytes) {
-    throw new Error(`专家提示词优化结果超过 ${String(maxPromptBytes)} UTF-8 字节`)
+    throw /* plain-error: the settle handler catches this validation failure and publishes its message as the failed outcome string. */ new Error(`专家提示词优化结果超过 ${String(maxPromptBytes)} UTF-8 字节`)
   }
   const usableRevision = candidate.revisedPrompt.trim().length === 0 ? expert.prompt : candidate.revisedPrompt
   const status = usableRevision === expert.prompt ? 'no-change' : 'changed'

@@ -6,7 +6,7 @@ import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry, { AgentModel, modelSelectionProjectionDefinition, type Agent } from '@deepseek-ai/dsh-agent'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
 
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { createUserMessage, HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
@@ -90,7 +90,7 @@ async function service(withAgents = true): Promise<{ ctx: Context; subagents: Su
   const ctx = new Context()
   if (withAgents) {
     await mountAgentLoopTestDependencies(ctx)
-    await ctx.plugin(AgentLoop, { agents: [] })
+    await ctx.plugin(AgentLoop, {})
   } else {
     await ctx.plugin(MemorySessionDataService)
     await ctx.plugin(SessionProjectionRegistry)
@@ -143,9 +143,8 @@ describe('SubagentRuntime', () => {
   ] as const)('rejects a %s provider changed to %s during directory resolution', async (kind, replacementKind) => {
     const { ctx, subagents } = await service()
     const external = new StubProvider('changing')
-    const prepare = vi.fn(async () => ({}))
     const provider: SubagentProvider = kind === 'external' ? external : {
-      name: 'changing', inheritsParentContext: false, capabilities: ALL_CAPS, prepareContinuable: prepare,
+      name: 'changing', inheritsParentContext: false, capabilities: ALL_CAPS, continuable: true,
     }
     const unregister = subagents.registerProvider(provider)
     const parent = await ctx.agents.create({
@@ -160,7 +159,6 @@ describe('SubagentRuntime', () => {
       return ensure(...args)
     })
     const replacement = new StubProvider('changing')
-    const replacementPrepare = vi.fn(async () => ({}))
     const pending = subagents.startActivation({
       ...baseRequest(), provider: 'changing', parent: parent.agent, label: 'changing', delivery: 'caller',
     })
@@ -169,14 +167,12 @@ describe('SubagentRuntime', () => {
       await entered.promise
       unregister()
       if (replacementKind !== 'removed') subagents.registerProvider(replacementKind === 'external' ? replacement : {
-        name: 'changing', inheritsParentContext: false, capabilities: ALL_CAPS, prepareContinuable: replacementPrepare,
+        name: 'changing', inheritsParentContext: false, capabilities: ALL_CAPS, continuable: true,
       })
       release.resolve(undefined)
       await rejection
       expect(external.startCount).toBe(0)
-      expect(prepare).not.toHaveBeenCalled()
       expect(replacement.startCount).toBe(0)
-      expect(replacementPrepare).not.toHaveBeenCalled()
       expect(ctx.agents.list()).toEqual([parent.agent])
       await expect(subagents.waitForTreeWork(parent.agent)).resolves.toBe(false)
     } finally {
@@ -205,11 +201,11 @@ describe('SubagentRuntime', () => {
       childCreatedAt: 1,
       mode: 'one-shot',
     })
-    expect(ctx.sessionProjections.snapshot(parent).values.subagentCatalog).toHaveLength(1)
+    expect(ctx.sessionProjections.getProjections(parent).values.subagentCatalog).toHaveLength(1)
 
     await fiber.dispose()
 
-    expect(ctx.sessionProjections.snapshot(parent).values.subagentCatalog).toBeUndefined()
+    expect(ctx.sessionProjections.getProjections(parent).values.subagentCatalog).toBeUndefined()
   })
 
   it('registers, looks up, starts, and removes providers', async () => {
@@ -321,8 +317,8 @@ describe('SubagentRuntime', () => {
     }
     const root = await idleAgent('no-llm-root')
     const child = await idleAgent('no-llm-child')
-    await ctx.agents.register(root)
-    await ctx.agents.register(child)
+    await registerTestAgent(ctx, root)
+    await registerTestAgent(ctx, child)
     bindSubagentActivation(ctx, child, root)
     try {
       expect(ctx.get('llm')).toBeUndefined()

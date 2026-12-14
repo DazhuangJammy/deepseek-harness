@@ -130,7 +130,7 @@ function pnpmInvocation(): readonly string[] {
 function manifestVersion(path: string): string {
   const manifest = JSON.parse(readFileSync(path, 'utf8')) as { version?: unknown }
   if (typeof manifest.version !== 'string' || manifest.version === '') {
-    throw new Error(`desktop packager: ${path} declares no version`)
+    throw /* plain-error: the caller treats a missing or version-less root manifest as no named artifact and returns undefined. */ new Error(`desktop packager: ${path} declares no version`)
   }
   return manifest.version
 }

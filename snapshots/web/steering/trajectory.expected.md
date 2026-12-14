@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat"
     - tab "Trajectory" [selected]
+    - tab "Learn"
   - button "More conversation views"
 - toolbar "Trajectory toolbar":
   - button "Use actual duration": Duration

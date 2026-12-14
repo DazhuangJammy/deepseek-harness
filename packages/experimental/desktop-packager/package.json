@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-experimental-desktop-packager",
   "description": "Host-side desktop packaging runner: runs the repository's own unsigned packaging script with observable progress",
-  "version": "0.2.3-alpha.4",
+  "version": "0.3.0-rc.2",
   "publishConfig": {
     "access": "public"
   },

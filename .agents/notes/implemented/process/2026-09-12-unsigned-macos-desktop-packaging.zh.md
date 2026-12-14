@@ -16,7 +16,7 @@ Status: implemented
 
 未签名构建没有公证产物流，因此 `package-target` 跳过 App/DMG 双通道打包，由一次 electron-builder 调用直接产出 DMG 与 ZIP。产物落在 `.desktop-build/targets/<target>/unsigned-artifacts/`，固定目标入口是 `pnpm run package:desktop:mac:arm64:unsigned`。所有签名命令保持原有要求不变。
 
-这在[桌面版打包决策](../architecture/2026-08-25-electron-desktop-packaging-and-updates.zh.md)所负责的签名、发布身份与发布要求之外增加了一种调用方式；该笔记仍是这些要求的归属方。
+这在[桌面版打包决策](../../archived/architecture/2026-08-25-electron-desktop-packaging-and-updates.md)所负责的签名、发布身份与发布要求之外增加了一种调用方式；该笔记仍是这些要求的归属方。
 
 ## 后果
 

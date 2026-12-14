@@ -16,7 +16,7 @@ Every macOS Desktop artifact required a Developer ID Application identity, an Ap
 
 An unsigned build has no notarization lane, so `package-target` skips the two-lane App/DMG packaging and lets one electron-builder pass emit the DMG and ZIP. Artifacts land in `.desktop-build/targets/<target>/unsigned-artifacts/`, and `pnpm run package:desktop:mac:arm64:unsigned` is the fixed-target entry point. Every signed command keeps its existing requirements.
 
-This adds one invocation mode beside the signing, release identity, and publishing requirements owned by the [Desktop packaging decision](../architecture/2026-08-25-electron-desktop-packaging-and-updates.md); that note remains their owner.
+This adds one invocation mode beside the signing, release identity, and publishing requirements owned by the [Desktop packaging decision](../../archived/architecture/2026-08-25-electron-desktop-packaging-and-updates.md); that note remains their owner.
 
 ## Consequences
 

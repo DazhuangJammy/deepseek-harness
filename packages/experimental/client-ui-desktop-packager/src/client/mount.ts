@@ -41,7 +41,7 @@ function registerUi(ctx: ClientContext): void {
   /** Unwrap one Remote call; a transport failure becomes a thrown error for the caller to show. */
   const call = async <T>(operation: () => Promise<RemoteCall<T>>): Promise<T> => {
     const result = await operation()
-    if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`)
+    if (!result.ok) throw /* plain-error: the packager tab catches this rejection and displays the Remote code and message; no structured consumer inspects the thrown error. */ new Error(`${result.error.code}: ${result.error.message}`)
     return result.value
   }
 

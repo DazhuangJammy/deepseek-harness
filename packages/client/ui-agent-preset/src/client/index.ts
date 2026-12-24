@@ -16,6 +16,9 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls the settings shell's SlotMap merge (the 'settings.section' entry).
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
+import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+import type {} from '@deepseek-ai/dsh-client-ui-commands/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the Workspace UI navigation service merge (ctx.uiWorkspace).
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
@@ -35,6 +38,15 @@ import { AgentPresetSeatController, type AgentPresetStage } from './seat-store.t
 import { AgentPresetSectionController } from './section-store.ts'
 import { en, ja, es, fr, de, ru, pt, zh, type AgentPresetSettingsKey } from './locales.ts'
 import { AGENT_PRESET_SETTINGS_NS, AgentPresetSettingsController } from './settings-store.ts'
+import { ExpertUiController } from './expert-store.ts'
+import { ExpertPanel } from './ExpertPanel.tsx'
+import type { ExpertPanelInjected } from './ExpertPanel.tsx'
+import { ExpertWelcome } from './ExpertWelcome.tsx'
+import type { ExpertWelcomeInjected } from './ExpertWelcome.tsx'
+import { ExpertOptimizeAction } from './ExpertOptimizeAction.tsx'
+import type { ExpertOptimizeActionInjected } from './ExpertOptimizeAction.tsx'
+import { expertIcon } from './ExpertIcon.tsx'
+import { EXPERT_TAB_ID, EXPERT_TAB_KIND, expertTabDefinition } from './expert-tab.ts'
 import { analyticsMode } from './analytics.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -69,6 +81,7 @@ export function apply(ctx: ClientContext): void {
   // Host preferences start at false before their first accepted document.
   const codingToolsDisabled = (): boolean => active && toolsSettings.getSnapshot().value?.enabled === false
   const controller = new AgentPresetSettingsController(ctx)
+  const experts = new ExpertUiController(ctx)
   const staged: AgentPresetStage = { id: undefined, introduce: false }
   const seats = new WeakMapWithValues<SessionBinding, AgentPresetSeatController>()
   const boundSeatDisposers = new Set<() => Promise<void>>()
@@ -122,7 +135,111 @@ export function apply(ctx: ClientContext): void {
     return binding === undefined ? undefined : seatFor(binding)
   }
 
+  ctx.effect(() => ctx.remote.$on(
+    'expert/optimization-settled',
+    (sessionId, proposalId, outcome) => { experts.settleOptimization(sessionId, proposalId, outcome) },
+  ), 'ui-agent-preset: expert optimization settlements')
+
   ctx.effect(() => ctx.locale.register('settings.agentPreset', { zh, en, ja, es, fr, de, ru, pt }), 'ui-agent-preset: settings row dictionaries')
+
+  // A running refinement's embedded child view borrows that child's Session
+  // generation; plugin teardown returns every one of them.
+  ctx.effect(() => () => { experts.dispose() }, 'ui-agent-preset: expert child references')
+
+  ctx.inject(['commandUi', 'sidebarRight', 'sidebarRightTabs'], (expertScope: ClientContext) => {
+    const t = expertScope.locale.bind('settings.agentPreset')
+    expertScope.effect(() => expertScope.sidebarRightTabs.register(expertTabDefinition(t)), 'ui-agent-preset: expert Sidebar type')
+    expertScope.effect(() => expertScope.slots.inject('sidebar.right.pane.tab', () => expertScope.slots.register({
+      name: 'sidebar.right.pane.tab',
+      key: EXPERT_TAB_ID,
+      locale: 'settings.agentPreset',
+      fixedSessionSlots: ['conversation.view'],
+      inject: (sessionId): ExpertPanelInjected => ({
+        hooks: { expertUi: experts.store },
+        load: () => experts.load(),
+        openList: () => { experts.openList(sessionId) },
+        beginCreate: () => { experts.beginCreate(sessionId) },
+        beginEdit: id => experts.beginEdit(sessionId, id),
+        openVersion: version => experts.openVersion(version),
+        closeVersion: () => { experts.closeVersion() },
+        patchDraft: (patch) => { experts.patchDraft(patch) },
+        patchOptimization: (prompt) => { experts.patchOptimization(sessionId, prompt) },
+        save: () => experts.save(sessionId),
+        accept: () => experts.accept(sessionId),
+        dismissOptimization: () => { experts.dismissOptimization(sessionId) },
+        childSession: id => experts.childSession(id),
+      }),
+    }, ExpertPanel)), 'ui-agent-preset: expert Sidebar body')
+
+    expertScope.effect(() => expertScope.commandUi.register({
+      name: 'experts',
+      label: () => t('expert.menu'),
+      description: () => t('expert.menuHint'),
+      icon: expertIcon(undefined),
+      available: () => true,
+      ui: {
+        kind: 'popupSelect',
+        async options(_session, signal) {
+          await experts.load()
+          if (signal.aborted) return []
+          return [
+            { id: 'manage', label: t('expert.manage'), detail: t('expert.manageHint') },
+            { id: 'create', label: t('expert.create'), detail: t('expert.createHint') },
+            ...experts.store.getSnapshot().experts.map(expert => ({
+              id: `select:${expert.id}`,
+              label: expert.name,
+              detail: t('expert.version', { version: expert.currentVersion }),
+              detailPlacement: 'inline' as const,
+              secondaryAction: { label: t('expert.edit', { name: expert.name }) },
+            })),
+          ]
+        },
+        async onSelect(option, session) {
+          if (option.id === 'create') {
+            experts.beginCreate(session.sessionId)
+            expertScope.sidebarRight.openTab(EXPERT_TAB_KIND)
+            return
+          }
+          if (option.id === 'manage') {
+            experts.openList(session.sessionId)
+            expertScope.sidebarRight.openTab(EXPERT_TAB_KIND)
+            return
+          }
+          if (!option.id.startsWith('select:')) return
+          const refusal = await experts.select(session.sessionId, option.id.slice('select:'.length))
+          if (refusal !== undefined) expertScope.sidebarRight.openTab(EXPERT_TAB_KIND)
+        },
+        // The row's edit control opens the expert's editor without selecting
+        // it, so a glance at one expert's prompt never switches the session.
+        async onSecondaryAction(option, session) {
+          if (!option.id.startsWith('select:')) return
+          await experts.beginEdit(session.sessionId, option.id.slice('select:'.length))
+          expertScope.sidebarRight.openTab(EXPERT_TAB_KIND)
+        },
+      },
+    }), 'ui-agent-preset: expert command menu')
+
+    expertScope.effect(() => expertScope.slots.inject('conversation.input.dock', () => expertScope.slots.register({
+      name: 'conversation.input.dock', id: 'expert-welcome', order: -20,
+      locale: 'settings.agentPreset',
+      inject: (): ExpertWelcomeInjected => ({
+        hooks: { expertUi: experts.store },
+        load: () => experts.load(),
+      }),
+    }, ExpertWelcome)), 'ui-agent-preset: expert welcome')
+
+    expertScope.effect(() => expertScope.slots.inject('conversation.chat.assistant-actions', () => expertScope.slots.register({
+      name: 'conversation.chat.assistant-actions', id: 'expert-optimize', order: 20,
+      locale: 'settings.agentPreset',
+      inject: (sessionId): ExpertOptimizeActionInjected => ({
+        hooks: { expertUi: experts.store },
+        optimize: (messageId) => {
+          expertScope.sidebarRight.openTab(EXPERT_TAB_KIND)
+          void experts.optimize(sessionId, messageId)
+        },
+      }),
+    }, ExpertOptimizeAction)), 'ui-agent-preset: expert optimization action')
+  })
 
   ctx.effect(() => {
     let requested = 0
@@ -159,7 +276,10 @@ export function apply(ctx: ClientContext): void {
         if (ns !== AGENT_PRESET_SETTINGS_NS) return
         refresh()
       }),
-      ctx.on('connection/reset', refresh),
+      ctx.on('connection/reset', () => {
+        refresh()
+        if (experts.store.getSnapshot().status !== 'idle') void experts.load()
+      }),
     ]
     reconcile()
     return async () => {
@@ -216,8 +336,9 @@ export function apply(ctx: ClientContext): void {
     }
 
     const labelInjected = (): AgentPresetLabelInjected => ({
-      hooks: { agentPresets: controller.store },
+      hooks: { agentPresets: controller.store, expertUi: experts.store },
       load: () => controller.load(),
+      loadExperts: () => experts.load(),
       readLabel: async (sessionId) => {
         const result = await ctx.remote.agentPresets.label(sessionId)
         return result.ok ? result.value : null

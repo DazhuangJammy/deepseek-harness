@@ -637,6 +637,7 @@ export class SubagentRuntime extends TypertRemoteService {
     }
     const needs: { when: boolean; cap: keyof SubagentCapabilities }[] = [
       { when: request.agentOptions !== undefined, cap: 'agentOptions' },
+      { when: request.promptContext !== undefined, cap: 'promptContext' },
       { when: request.maxDepth !== undefined, cap: 'depthLimit' },
     ]
     for (const { when, cap } of needs) {

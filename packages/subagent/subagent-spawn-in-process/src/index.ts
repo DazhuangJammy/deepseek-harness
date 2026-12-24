@@ -28,6 +28,7 @@ class SpawnInProcessProvider implements SubagentProvider {
   readonly capabilities: SubagentCapabilities = {
     agentOptions: true,
     agentPreset: true,
+    promptContext: true,
     depthLimit: true,
   }
   // Context contract: a spawned child starts fresh — it never sees the parent conversation.

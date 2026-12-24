@@ -260,10 +260,63 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'A revision lease; dispose it after the scoped read completes.',
       },
       {
-        signature: 'compositionInventory(): Promise<AgentPresetComposition[]>',
+        signature: 'async compositionInventory(): Promise<AgentPresetComposition[]>',
         description: 'Read plugin rows without creating an Agent.',
         parameters: [],
         returns: 'Current declaration metadata and activation states.',
+      },
+      {
+        signature: '@Remote(\'listExperts\') async remoteExportListExperts(): Promise<ExpertRoster>',
+        description: 'List locally authored experts independently from the Agent-mode roster.',
+        parameters: [],
+        returns: 'current expert rows and whether a writable root is available.',
+      },
+      {
+        signature: '@Remote(\'readExpert\') async remoteExportReadExpert(id: string): Promise<ExpertDocument>',
+        description: 'Read one expert prompt, metadata, and version history.',
+        parameters: [{ name: 'id', description: 'expert preset id.' }],
+        returns: 'the complete current expert document.',
+      },
+      {
+        signature: '@Remote(\'readExpertVersion\') async remoteExportReadExpertVersion(id: string, version: number): Promise<ExpertVersionComparison>',
+        description: 'Read one immutable prompt version beside its immediate predecessor.',
+        parameters: [{ name: 'id', description: 'expert preset id.' }, { name: 'version', description: 'selected stored version.' }],
+        returns: 'both prompt texts and the selected version record.',
+      },
+      {
+        signature: '@Remote(\'createExpert\') async remoteExportCreateExpert( id: string, name: string, welcome: string, prompt: string, icon?: ExpertIcon, ): Promise<ExpertDocument>',
+        description: 'Create a self-contained Chat-mode expert in the user preset root.',
+        parameters: [{ name: 'id', description: 'new preset directory id.' }, { name: 'name', description: 'display name.' }, { name: 'welcome', description: 'browser-only first-message cue.' }, { name: 'prompt', description: 'complete expert system prompt.' }, { name: 'icon', description: 'optional picker icon.' }],
+        returns: 'the created version-one document.',
+      },
+      {
+        signature: '@Remote(\'saveExpert\') async remoteExportSaveExpert( sessionId: SessionId, id: string, expectedVersion: number, name: string, welcome: string, prompt: string, icon?: ExpertIcon, ): Promise<ExpertDocument>',
+        description: 'Save editor fields, appending a version when the prompt text changed.',
+        parameters: [{ name: 'sessionId', description: 'currently displayed Session, updated only when it runs this expert.' }, { name: 'id', description: 'expert preset id.' }, { name: 'expectedVersion', description: 'version the editor loaded.' }, { name: 'name', description: 'display name.' }, { name: 'welcome', description: 'browser-only first-message cue.' }, { name: 'prompt', description: 'complete expert system prompt.' }, { name: 'icon', description: 'optional picker icon.' }],
+        returns: 'the committed expert document.',
+      },
+      {
+        signature: '@Remote(\'optimizeExpert\') async remoteExportOptimizeExpert( sessionId: SessionId, targetMessageId: MessageId, signal: AbortSignal, ): Promise<ExpertOptimizationRun>',
+        description: 'Generate one server-held local prompt revision from a selected assistant message.',
+        parameters: [{ name: 'sessionId', description: 'live expert Session.' }, { name: 'targetMessageId', description: 'finalized answer ending the evidence window.' }, { name: 'signal', description: 'caller cancellation, combined with the parent Agent maintenance signal.' }],
+        returns: 'the child Session identity and server-held proposal identity; no expert file is changed.',
+      },
+      {
+        signature: '@Remote(\'acceptExpertOptimization\') async remoteExportAcceptExpertOptimization( sessionId: SessionId, proposalId: ExpertProposalId, revisedPrompt: string, ): Promise<ExpertDocument>',
+        description: 'Accept the exact server-held proposal reviewed in the right Sidebar.',
+        parameters: [{ name: 'sessionId', description: 'Session that requested the proposal.' }, { name: 'proposalId', description: 'opaque server-held proposal identity.' }, { name: 'revisedPrompt', description: 'complete user-reviewed prompt to commit.' }],
+        returns: 'the newly committed expert document.',
+      },
+      {
+        signature: '@Remote(\'dismissExpertOptimization\') async remoteExportDismissExpertOptimization( sessionId: SessionId, proposalId: ExpertProposalId, ): Promise<void>',
+        description: 'Discard one browser review and cancel its child Agent when still running.',
+        parameters: [{ name: 'sessionId', description: 'parent expert Session.' }, { name: 'proposalId', description: 'optimization identity returned at start.' }],
+      },
+      {
+        signature: 'async applyLatestExpertPromptForBranch(agent: Agent): Promise<boolean>',
+        description: 'Make a newly seeded ordinary branch use the expert\'s current version.',
+        parameters: [{ name: 'agent', description: 'unpublished branch Agent after its recorded preset is mounted.' }],
+        returns: 'whether a newer prompt than the branch history was applied.',
       },
     ],
   },
@@ -1456,6 +1509,37 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [{ name: 'request', description: 'file path in Host filesystem syntax.' }, { name: 'signal', description: 'caller lifetime, propagated to filesystem and desktop queries.' }],
         returns: 'OS application names, icons, and default selection; empty when desktop opening is unavailable.',
         throws: ['RemoteError when the path is invalid, the query is cancelled, or native discovery fails.'],
+      },
+    ],
+  },
+  {
+    key: 'desktopPackager',
+    summary: 'Desktop packaging runner over one repository checkout.',
+    description: 'Desktop packaging runner over one repository checkout.',
+    methods: [
+      {
+        signature: '@Remote(\'status\') status(): DesktopPackagerStatus',
+        description: 'Status of the running or last build, with its output tail drained up to now.',
+        parameters: [],
+        returns: 'the current phase, stage, retained tail, and any installer or failure.',
+      },
+      {
+        signature: '@Remote(\'start\') start(): DesktopPackagerStartResult',
+        description: 'Start one packaging build, or refuse with the configuration to correct.',
+        parameters: [],
+        returns: 'the accepted build\'s status, or the refusal class and its reason.',
+      },
+      {
+        signature: '@Remote(\'cancel\') cancel(): DesktopPackagerStatus',
+        description: 'Terminate the running build; the phase becomes `cancelled` once it settles.',
+        parameters: [],
+        returns: 'the status after the termination request, unchanged when no build runs.',
+      },
+      {
+        signature: '@Remote(\'reveal\') async reveal(): Promise<DesktopPackagerRevealResult>',
+        description: 'Reveal the last produced installer, or this target\'s artifact directory, in this machine\'s file manager.',
+        parameters: [],
+        returns: 'success, or the reason nothing could be revealed.',
       },
     ],
   },
@@ -7136,6 +7220,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [],
   },
   {
+    name: 'expert/optimization-settled',
+    mode: 'emit',
+    signature: '\'expert/optimization-settled\'( sessionId: SessionId, proposalId: ExpertProposalId, outcome: ExpertOptimizationOutcome, ): void',
+    summary: 'One expert optimization child settled for browser review.',
+    description: 'One expert optimization child settled for browser review.',
+    parameters: [{ name: 'sessionId', description: 'parent expert Session.' }, { name: 'proposalId', description: 'optimization identity reserved before child creation.' }, { name: 'outcome', description: 'validated candidate or caller-safe failure.' }],
+  },
+  {
     name: 'forge/providers-changed',
     mode: 'parallel',
     signature: '\'forge/providers-changed\'(forge: string): void | Promise<void>',
@@ -8928,6 +9020,30 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface DesktopFileOpenValue {\n    readonly opened: true;\n}',
   },
   {
+    name: 'DesktopPackagerPhase',
+    declaration: 'export type DesktopPackagerPhase = \'idle\' | \'running\' | \'succeeded\' | \'failed\' | \'cancelled\';',
+  },
+  {
+    name: 'DesktopPackagerRejection',
+    declaration: 'export interface DesktopPackagerRejection {\n    readonly code: \'busy\' | \'unsupported-target\' | \'repository-missing\' | \'spawn-failed\';\n    readonly message: string;\n}',
+  },
+  {
+    name: 'DesktopPackagerRevealResult',
+    declaration: 'export type DesktopPackagerRevealResult = {\n    readonly ok: true;\n} | {\n    readonly ok: false;\n    readonly error: string;\n};',
+  },
+  {
+    name: 'DesktopPackagerStage',
+    declaration: 'export type DesktopPackagerStage = \'idle\' | \'build\' | \'packages\' | \'runtime\' | \'dependencies\' | \'installer\' | \'finished\';',
+  },
+  {
+    name: 'DesktopPackagerStartResult',
+    declaration: 'export type DesktopPackagerStartResult = {\n    readonly ok: true;\n    readonly status: DesktopPackagerStatus;\n} | {\n    readonly ok: false;\n    readonly error: DesktopPackagerRejection;\n};',
+  },
+  {
+    name: 'DesktopPackagerStatus',
+    declaration: 'export interface DesktopPackagerStatus {\n    readonly phase: DesktopPackagerPhase;\n    readonly stage: DesktopPackagerStage;\n    readonly target: string;\n    readonly repositoryRoot: string;\n    readonly command: string;\n    readonly electronMirror?: string;\n    readonly startedAt?: number;\n    readonly finishedAt?: number;\n    readonly log: string;\n    readonly artifactPath?: string;\n    readonly artifactBytes?: number;\n    readonly error?: string;\n}',
+  },
+  {
     name: 'DeveloperMessage',
     declaration: 'export interface DeveloperMessage extends MessageBase {\n    readonly role: \'developer\';\n}',
   },
@@ -9374,6 +9490,50 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ExecutionEnvironmentSnapshot',
     declaration: 'export interface ExecutionEnvironmentSnapshot {\n    readonly shellImpl?: ShellImplementation;\n    readonly shellVersion?: string;\n    readonly sandboxMode?: SandboxMode;\n    readonly sandboxRunner?: SandboxRunner;\n    readonly sandboxEnforcement?: SandboxEnforcement;\n}',
+  },
+  {
+    name: 'ExpertDocument',
+    declaration: 'export interface ExpertDocument extends ExpertSummary {\n    readonly prompt: string;\n    readonly versions: readonly ExpertVersion[];\n}',
+  },
+  {
+    name: 'ExpertIcon',
+    declaration: 'export type ExpertIcon = \'sparkles\' | \'briefcase\' | \'graduation-cap\' | \'code\' | \'chart\';',
+  },
+  {
+    name: 'ExpertOptimizationOutcome',
+    declaration: 'export type ExpertOptimizationOutcome = {\n    readonly status: \'ready\';\n    readonly proposal: ExpertOptimizationProposal;\n} | {\n    readonly status: \'failed\';\n    readonly error: string;\n};',
+  },
+  {
+    name: 'ExpertOptimizationProposal',
+    declaration: 'export interface ExpertOptimizationProposal {\n    readonly proposalId: ExpertProposalId;\n    readonly expertId: string;\n    readonly targetMessageId: MessageId;\n    readonly baseVersion: number;\n    readonly status: \'changed\' | \'no-change\';\n    readonly summary: string;\n    readonly originalPrompt: string;\n    readonly revisedPrompt: string;\n    readonly changes: readonly ExpertPromptChange[];\n}',
+  },
+  {
+    name: 'ExpertOptimizationRun',
+    declaration: 'export interface ExpertOptimizationRun {\n    readonly proposalId: ExpertProposalId;\n    readonly childSessionId: SessionId;\n}',
+  },
+  {
+    name: 'ExpertPromptChange',
+    declaration: 'export interface ExpertPromptChange {\n    readonly before: string;\n    readonly after: string;\n    readonly reason: string;\n}',
+  },
+  {
+    name: 'ExpertProposalId',
+    declaration: 'export type ExpertProposalId = Branded<\'ExpertProposalId\'>;',
+  },
+  {
+    name: 'ExpertRoster',
+    declaration: 'export interface ExpertRoster {\n    readonly experts: readonly ExpertSummary[];\n    readonly authorable: boolean;\n}',
+  },
+  {
+    name: 'ExpertSummary',
+    declaration: 'export interface ExpertSummary {\n    readonly id: string;\n    readonly name: string;\n    readonly welcome: string;\n    readonly currentVersion: number;\n    readonly updatedAt: number;\n    readonly icon?: ExpertIcon;\n}',
+  },
+  {
+    name: 'ExpertVersion',
+    declaration: 'export interface ExpertVersion {\n    readonly version: number;\n    readonly createdAt: number;\n    readonly summary: string;\n    readonly changes: readonly ExpertPromptChange[];\n}',
+  },
+  {
+    name: 'ExpertVersionComparison',
+    declaration: 'export interface ExpertVersionComparison {\n    readonly version: ExpertVersion;\n    readonly previousVersion: number | null;\n    readonly previousPrompt: string;\n    readonly prompt: string;\n}',
   },
   {
     name: 'FeedbackCategory',
@@ -13441,7 +13601,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SubagentCapabilities',
-    declaration: 'export interface SubagentCapabilities {\n    readonly agentOptions: boolean;\n    readonly agentPreset: boolean;\n    readonly depthLimit: boolean;\n}',
+    declaration: 'export interface SubagentCapabilities {\n    readonly agentOptions: boolean;\n    readonly agentPreset: boolean;\n    readonly promptContext?: boolean;\n    readonly depthLimit: boolean;\n}',
   },
   {
     name: 'SubagentCapacity',
@@ -13529,7 +13689,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SubagentStartRequest',
-    declaration: 'export interface SubagentStartRequest {\n    readonly cwd?: string;\n    readonly agentPreset?: string;\n    readonly label?: string;\n    readonly prompt: ContentBlock[];\n    readonly parent: Agent;\n    readonly signal: AbortSignal;\n    readonly agentOptions?: AgentOptions;\n    readonly maxDepth?: number;\n}',
+    declaration: 'export interface SubagentStartRequest {\n    readonly cwd?: string;\n    readonly agentPreset?: string;\n    readonly label?: string;\n    readonly prompt: ContentBlock[];\n    readonly promptContext?: UserMessage;\n    readonly parent: Agent;\n    readonly signal: AbortSignal;\n    readonly agentOptions?: AgentOptions;\n    readonly maxDepth?: number;\n}',
   },
   {
     name: 'SubagentStopReason',

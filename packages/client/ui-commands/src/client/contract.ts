@@ -30,6 +30,8 @@ export interface SelectOption {
   /** Optional short marker rendered as a superscript beside the label. */
   readonly badge?: string
   readonly detail?: string
+  /** Keep detail beside the label instead of at the row's trailing edge. */
+  readonly detailPlacement?: 'inline'
   /** Equal group names share a sticky heading; groups retain first-occurrence order. */
   readonly group?: SelectOptionGroup
   /**
@@ -39,6 +41,8 @@ export interface SelectOption {
    * default pick.
    */
   readonly active?: boolean
+  /** Optional independently named row action, rendered after inline detail. */
+  readonly secondaryAction?: { readonly label: string }
   /** Optional in-page risk gate owned by the shared popup shell. */
   readonly confirmation?: SelectConfirmation
 }
@@ -67,6 +71,8 @@ export interface PopupSelectSpec {
   searchLabels?(): PopupSearchLabels
   options(session: ClientSessionContext, signal: AbortSignal): Promise<readonly SelectOption[]>
   onSelect(option: SelectOption, session: ClientSessionContext): void | Promise<void>
+  /** Run one option's optional secondary action without selecting that option. */
+  onSecondaryAction?(option: SelectOption, session: ClientSessionContext): void | Promise<void>
 }
 
 /**

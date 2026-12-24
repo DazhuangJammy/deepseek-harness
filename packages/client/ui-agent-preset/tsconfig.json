@@ -27,6 +27,12 @@
       "path": "../ui-conversation/tsconfig.client.json"
     },
     {
+      "path": "../ui-chat/tsconfig.client.json"
+    },
+    {
+      "path": "../ui-commands"
+    },
+    {
       "path": "../ui-primitives"
     },
     {
@@ -48,6 +54,9 @@
       "path": "../ui-settings/tsconfig.client.json"
     },
     {
+      "path": "../ui-sidebar-right"
+    },
+    {
       "path": "../ui-slots"
     },
     {
@@ -58,6 +67,12 @@
     },
     {
       "path": "../../preset/agent-preset-registry"
+    },
+    {
+      "path": "../../llm/llm"
+    },
+    {
+      "path": "../../util/brand"
     },
     {
       "path": "../../core/session"

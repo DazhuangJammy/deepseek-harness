@@ -9,7 +9,7 @@
 
 import type { Agent, AgentOptions } from '@deepseek-ai/dsh-agent'
 import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { ContentBlock, MessageId } from '@deepseek-ai/dsh-llm'
+import type { ContentBlock, MessageId, UserMessage } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 
 /** Current concurrency capacity of one subagent tree; observing it reserves no slots. */
@@ -140,6 +140,8 @@ export interface SubagentCapabilities {
   readonly agentOptions: boolean
   /** Supports selecting a preset independently of the parent's composition. */
   readonly agentPreset: boolean
+  /** Whether a one-shot child may receive logged context before its ordinary prompt. */
+  readonly promptContext?: boolean
   readonly depthLimit: boolean
 }
 
@@ -164,6 +166,12 @@ export interface SubagentStartRequest {
   readonly label?: string
   /** Initial task; local continuable children record it as a message from the parent agent. */
   readonly prompt: ContentBlock[]
+  /**
+   * Optional non-waking context claimed before the ordinary prompt. Providers
+   * that support it must log the supplied source and content in the child's
+   * first step so model input and transcript presentation share one record.
+   */
+  readonly promptContext?: UserMessage
   /**
    * The spawning agent. Its effective directory supplies the default cwd;
    * in-process children retain its origin, lineage, and delegation depth.

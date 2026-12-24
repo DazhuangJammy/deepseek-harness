@@ -12,6 +12,8 @@ import { IconAgentPresetOutlineRegular } from '@deepseek-ai/dsh-client-ui-primit
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PresetDisplaySource } from '@deepseek-ai/dsh-agent-preset-registry/types'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { expertIcon } from './ExpertIcon.tsx'
+import type { ExpertUiState } from './expert-store.ts'
 import type { AgentPresetSettingsState } from './settings-store.ts'
 import { presetDisplayText } from './locales.ts'
 import css from './AgentPresetLabel.module.css'
@@ -21,9 +23,13 @@ export interface AgentPresetLabelInjected {
   hooks: {
     /** Roster snapshot bound by the renderer as useAgentPresets. */
     agentPresets: SnapshotStore<AgentPresetSettingsState>
+    /** Chat-only expert roster used when the selected composition is an expert. */
+    expertUi: SnapshotStore<ExpertUiState>
   }
   /** Read the roster, so the label can show a name rather than an id. */
   load: () => Promise<void>
+  /** Read experts only when the Agent-mode roster cannot resolve the selected id. */
+  loadExperts: () => Promise<void>
   /** Read display metadata for one Session's recorded preset. */
   readLabel: (sessionId: SessionId) => Promise<PresetDisplaySource | null>
 }
@@ -40,7 +46,7 @@ export type AgentPresetLabelProps =
  * @returns the label, or null when the session records no preset or its composer still offers the choice.
  */
 export function AgentPresetLabel({
-  sessionId, useSessions, useAgentPresets, load, readLabel, t,
+  sessionId, useSessions, useAgentPresets, useExpertUi, load, loadExperts, readLabel, t,
 }: AgentPresetLabelProps) {
   const preset = useSessions((state) => {
     const values = state.byId[sessionId]?.projectionValues
@@ -49,6 +55,8 @@ export function AgentPresetLabel({
     return values.sessionListMetadata?.blank === false && values.agentPresetSelectable === true ? undefined : values.agentPreset
   })
   const options = useAgentPresets(state => state.options)
+  const option = options.find(entry => entry.id === preset)
+  const expert = useExpertUi(state => state.experts.find(entry => entry.id === preset))
   const rosterFailed = useAgentPresets(state => state.status === 'error')
   const [sessionLabel, setSessionLabel] = useState<{ preset: string; source: PresetDisplaySource | null }>()
 
@@ -57,6 +65,10 @@ export function AgentPresetLabel({
     // is only worth a request once a session reports one.
     if (preset !== undefined) void load()
   }, [preset, load])
+
+  useEffect(() => {
+    if (preset !== undefined && option === undefined) void loadExperts()
+  }, [preset, option, loadExperts])
 
   useEffect(() => {
     if (preset === undefined || !rosterFailed) return
@@ -71,17 +83,18 @@ export function AgentPresetLabel({
 
   if (preset === undefined) return null
 
-  const option = options.find(entry => entry.id === preset)
   let text: ReturnType<typeof presetDisplayText> | undefined
   if (option !== undefined) {
     text = presetDisplayText(option, t)
   } else if (rosterFailed && sessionLabel?.preset === preset && sessionLabel.source !== null) {
     text = presetDisplayText(sessionLabel.source, t)
   }
+  const expertHint = expert?.welcome.trim() === '' ? undefined : expert?.welcome
+  const Icon = expert === undefined ? IconAgentPresetOutlineRegular : expertIcon(expert.icon)
   return (
-    <span className={css.label} title={text?.description ?? t('headerHint')}>
-      <IconAgentPresetOutlineRegular size={14} className={css.icon} />
-      {text?.name ?? preset}
+    <span className={css.label} title={text?.description ?? expertHint ?? t('headerHint')}>
+      <Icon size={14} className={css.icon} />
+      {text?.name ?? expert?.name ?? preset}
     </span>
   )
 }

@@ -1,7 +1,39 @@
 /**
- * Official browser-brand plugin, node half. The empty apply gives Loader a
- * host-side row while the browser half ships through `exports["./client"]`.
+ * Official browser-brand plugin, node half. The custom-brand preference is this
+ * plugin's own Config, so the Host settings document owns persistence and the
+ * generic describe mirror serves it; the browser half ships through
+ * `exports["./client"]`.
  */
 
-/** Host plugin body — this package contributes browser presentation only. */
-export function apply(): void {}
+import type { Context, Volatile } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-settings'
+import { BrandSettingsSchema } from './brand-settings.ts'
+
+export type { BrandSettings } from './brand-settings.ts'
+
+/** Runtime custom-brand values projected to the browser. */
+export interface Config {
+  /** Whether custom sidebar presentation is active. */
+  enabled: Volatile<boolean>
+  /** Custom sidebar name; empty keeps the built-in name. */
+  name: Volatile<string>
+  /** Image URL or data URL; empty keeps the built-in mark. */
+  icon: Volatile<string>
+}
+
+/** Live custom-brand fields, editable through the brand page this plugin registers in Settings. */
+export const Config = BrandSettingsSchema
+
+/**
+ * Claim the brand page policy when the settings service is composed. The plugin
+ * ships its own page in `settings.section`, so the auto-generated page for
+ * this entry is suppressed; without a settings service the plugin stays inert
+ * and the browser half keeps its build-profile default.
+ * @param ctx - Host plugin context.
+ */
+export function apply(ctx?: Context): void {
+  if (ctx === undefined) return
+  ctx.inject(['settings'], (settingsCtx) => {
+    settingsCtx.effect(() => settingsCtx.settings.configure({ auto: false }, ctx.fiber))
+  })
+}

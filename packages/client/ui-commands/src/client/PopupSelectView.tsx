@@ -7,7 +7,7 @@ import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/ds
 import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useSyncExternalStore } from 'react'
 import clsx from 'clsx'
-import { IconCheckOutlineRegular, isMobileDevice, RiskConfirmation, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconCheckOutlineRegular, IconEditOutlineRegular, isMobileDevice, RiskConfirmation, Tooltip, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { filterOptions } from './popup.ts'
 import type { SelectOption } from './contract.ts'
@@ -57,7 +57,7 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
   // the browser never scrolls the active row into view — do it here.
   useEffect(() => {
     if (active === null) return
-    cardRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+    cardRef.current?.querySelector('[aria-selected="true"], [aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [active, rows, state.confirming])
 
   // Any outside pointer interaction dismisses —
@@ -128,24 +128,72 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
     ? t('status.empty')
     : state.options.length === 0 ? state.searchLabels.empty : state.searchLabels.noResults
 
-  const renderOption = (option: SelectOption, index: number) => (
-    <div
-      key={option.id}
-      role="option"
-      aria-selected={index === state.active}
-      aria-label={option.badge === undefined ? undefined : `${option.label} ${option.badge}`}
-      className={clsx(css.row, index === state.active && css.rowActive)}
-      onClick={() => { void popup.select(index) }}
-      onMouseEnter={() => { popup.highlight(index) }}
-    >
-      <span className={css.label}>
-        <span className={css.labelText}>{option.label}</span>
-        {option.badge !== undefined && <sup className={css.badge}>{option.badge}</sup>}
-      </span>
-      {option.detail !== undefined && <span className={css.detail}>{option.detail}</span>}
-      {option.active === true && <span className={css.check}><IconCheckOutlineRegular /></span>}
-    </div>
-  )
+  // A row with any secondary action in the list becomes a listitem: the option
+  // itself is a nested primary button, so the edit control is a sibling rather
+  // than an interactive descendant of the option.
+  const hasSecondaryActions = rows.some(option => option.secondaryAction !== undefined)
+
+  const renderOption = (option: SelectOption, index: number) => {
+    const activeRow = index === state.active
+    const rowClass = clsx(
+      css.row,
+      activeRow && css.rowActive,
+      option.detailPlacement === 'inline' && css.rowInlineDetail,
+    )
+    const content = (
+      <>
+        <span className={css.label}>
+          <span className={css.labelText}>{option.label}</span>
+          {option.badge !== undefined && <sup className={css.badge}>{option.badge}</sup>}
+        </span>
+        {option.detail !== undefined && <span className={css.detail}>{option.detail}</span>}
+        {option.active === true && <span className={css.check}><IconCheckOutlineRegular /></span>}
+      </>
+    )
+    if (!hasSecondaryActions) {
+      return (
+        <div
+          key={option.id}
+          role="option"
+          aria-selected={activeRow}
+          aria-label={option.badge === undefined ? undefined : `${option.label} ${option.badge}`}
+          className={rowClass}
+          // mousedown would race the document capture listener; the shell
+          // owns focus anyway, so a plain click (inside the card → no
+          // dismiss) works.
+          onClick={() => { void popup.select(index) }}
+          onMouseEnter={() => { popup.highlight(index) }}
+        >
+          {content}
+        </div>
+      )
+    }
+    return (
+      <div
+        key={option.id}
+        role="listitem"
+        aria-current={activeRow}
+        className={rowClass}
+        onMouseEnter={() => { popup.highlight(index) }}
+      >
+        <button type="button" className={css.primaryAction} onClick={() => { void popup.select(index) }}>
+          {content}
+        </button>
+        {option.secondaryAction !== undefined && (
+          <Tooltip label={option.secondaryAction.label} side="bottom">
+            <button
+              type="button"
+              className={css.secondaryAction}
+              aria-label={option.secondaryAction.label}
+              onClick={() => { void popup.selectSecondary(index) }}
+            >
+              <IconEditOutlineRegular size={14} />
+            </button>
+          </Tooltip>
+        )}
+      </div>
+    )
+  }
   let optionIndex = 0
   return (
     <>
@@ -179,7 +227,12 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
           {state.submitting && <div className={css.status}>{t('status.applying')}</div>}
           {state.status === 'ready' && rows.length === 0 && <div className={css.status}>{emptyLabel}</div>}
           {state.status === 'ready' && (
-            <div ref={viewportRef} role="listbox" aria-label={t('listbox.aria', { command: String(state.command) })} className={css.viewport}>
+            <div
+              ref={viewportRef}
+              role={hasSecondaryActions ? 'list' : 'listbox'}
+              aria-label={t('listbox.aria', { command: String(state.command) })}
+              className={css.viewport}
+            >
               {groups.map(({ group, rows: groupRows }) => group === undefined
                 ? <Fragment key="ungrouped">{groupRows.map(option => renderOption(option, optionIndex++))}</Fragment>
                 : <MenuGroup key={`group:${group.name}`} label={group.label}>

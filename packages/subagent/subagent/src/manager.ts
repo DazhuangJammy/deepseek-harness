@@ -424,6 +424,9 @@ export class SubagentManager {
         established = activation
         const child = requireLocalActivation(activation).handle.agent
         const childHeader = child.session.header
+        // Non-waking context claimed before the ordinary prompt; the child's
+        // first step logs the supplied source and content with its model input.
+        if (spec.promptContext !== undefined) child.inject(spec.promptContext)
         const task = createAgentMessage(parent, agentAddress(this.pathOf(parent, ancestry.root), parent.id), spec.prompt)
         return await this.submitMaterialized(
           activation,

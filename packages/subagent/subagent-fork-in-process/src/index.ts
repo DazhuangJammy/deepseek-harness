@@ -27,6 +27,7 @@ class ForkInProcessProvider implements SubagentProvider {
   readonly capabilities: SubagentCapabilities = {
     agentOptions: true,
     agentPreset: false,
+    promptContext: true,
     depthLimit: true,
   }
   readonly inheritsParentContext = true

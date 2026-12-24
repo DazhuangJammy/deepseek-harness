@@ -322,6 +322,7 @@ export class SessionCommandController {
         setup: async (agentCtx, agent) => {
           await chosen.beforePresetMount?.(agentCtx, agent)
           await composition.setup(agentCtx, agent)
+          await this.ctx.get('agentPresets')?.applyLatestExpertPromptForBranch(agent)
           await chosen.afterPresetMount?.(agentCtx, agent)
         },
       })

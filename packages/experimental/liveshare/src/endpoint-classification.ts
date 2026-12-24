@@ -246,6 +246,14 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agentPresets/list': 'owner-only', // owner agent presets
   'agentPresets/read': 'owner-only', // owner agent presets
   'agentPresets/select': 'owner-only', // owner agent presets
+  'agentPresets/acceptExpertOptimization': 'owner-only', // owner chat experts
+  'agentPresets/createExpert': 'owner-only', // owner chat experts
+  'agentPresets/dismissExpertOptimization': 'owner-only', // owner chat experts
+  'agentPresets/listExperts': 'owner-only', // owner chat experts
+  'agentPresets/optimizeExpert': 'owner-only', // owner chat experts
+  'agentPresets/readExpert': 'owner-only', // owner chat experts
+  'agentPresets/readExpertVersion': 'owner-only', // owner chat experts
+  'agentPresets/saveExpert': 'owner-only', // owner chat experts
   'agentTeams/setEnabled': 'owner-only', // owner Team mode
   'schedule/catalog': 'owner-only', // owner schedules
   'schedule/create': 'owner-only', // owner schedules

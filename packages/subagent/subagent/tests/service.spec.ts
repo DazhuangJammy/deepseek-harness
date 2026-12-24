@@ -9,7 +9,8 @@ import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { MemorySessionDataService, createUnpublishedSession, mountAgentLoopTestDependencies, unsupportedInbox, registerTestAgent } from '@deepseek-ai/dsh-agent-loop-testkit'
 
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, HarnessError, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import type { ContextFormed } from '@deepseek-ai/dsh-llm'
 import { carrierKeyOf } from '@deepseek-ai/dsh-scope'
 import SubagentRuntime, {
   foldSubagentDescriptor,
@@ -28,6 +29,13 @@ import SubagentRuntime, {
 } from '@deepseek-ai/dsh-subagent'
 import { type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+
+// A producer declares its own source kind; the catch-all `plugin` kind is gone.
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'subagent-fixture': { kind: 'subagent-fixture' } & ContextFormed
+  }
+}
 
 function fakeParent(id = 'parent-1'): Agent {
   return { id: brandString<SessionId>(id) } as Agent
@@ -341,6 +349,10 @@ describe('SubagentRuntime', () => {
 
   it.each([
     ['agentOptions', { agentOptions: { model: 'child-model' } }],
+    ['promptContext', { promptContext: createUserMessage({
+      content: [{ type: 'text', text: 'context' }],
+      source: { kind: 'subagent-fixture' },
+    }) }],
     ['depthLimit', { maxDepth: 1 }],
   ] as const)('rejects unsupported %s before provider startup', async (_capability, override) => {
     const { subagents } = await service()

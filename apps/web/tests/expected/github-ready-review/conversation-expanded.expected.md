@@ -17,6 +17,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+    - tab "Learn"
   - button "More conversation views"
 - button "GitHub event received {{clock}}":
   - text: GitHub event received

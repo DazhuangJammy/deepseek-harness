@@ -21,6 +21,7 @@ import type { PresetDisplaySource } from '@deepseek-ai/dsh-agent-preset-registry
 import { AgentPresetSeat } from '../src/client/AgentPresetSeat.tsx'
 import type { AgentPresetSeatProps } from '../src/client/AgentPresetSeat.tsx'
 import type { AgentPresetSettingsState } from '../src/client/settings-store.ts'
+import type { ExpertUiState } from '../src/client/expert-store.ts'
 import type { AgentPresetSeatState } from '../src/client/seat-store.ts'
 import { en } from '../src/client/locales.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -31,6 +32,11 @@ const ROSTER_READY: AgentPresetSettingsState = {
   status: 'ready',
   error: null,
   options: [{ id: 'standard' }, { id: 'mine' }],
+}
+
+const EXPERTS_EMPTY: ExpertUiState = {
+  status: 'ready', error: null, authorable: true, experts: [],
+  editor: { kind: 'list' }, optimizations: new Map(),
 }
 
 const SEAT_READY: AgentPresetSeatState = {
@@ -165,12 +171,15 @@ function renderLabel(
     ...ROSTER_READY, options: SEAT_READY.options, ...roster,
   })
   const sessions = createSnapshotStore({ byId: summary === undefined ? {} : { s1: summary } })
+  const experts = createSnapshotStore(EXPERTS_EMPTY)
   const load = vi.fn(() => Promise.resolve())
   const view = render(<AgentPresetLabel {...({
     load,
     sessionId: 's1',
     useSessions: bindSnapshotSelector(sessions),
     useAgentPresets: bindSnapshotSelector(store),
+    useExpertUi: bindSnapshotSelector(experts),
+    loadExperts: vi.fn(() => Promise.resolve()),
     t: (key: keyof typeof en) => en[key],
   } as unknown as AgentPresetLabelProps)} readLabel={readLabel} />)
   return { load, readLabel, view }

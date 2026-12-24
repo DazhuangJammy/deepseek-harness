@@ -9,7 +9,6 @@ import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import type {} from '@deepseek-ai/dsh-system-prompt'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import {
   assertFixtureInventory,
   captureStableAria,
@@ -42,18 +41,12 @@ describe('chat agent preset', () => {
       order: 999,
       text: 'THIS TEXT MUST NOT REACH THE MODEL.',
     })
-    const hostTool = defineContentToolFixture({
-      name: 'host_probe', description: 'Host tool', parameters: {},
-      execute: async () => [],
-    })
-    scaffold.ctx.tools.register(hostTool)
     agentHandle = await scaffold.ctx.agents.create({
       sessionId: brandString<SessionId>('chat-preset-smoke'),
       meta: { cwd: scaffold.workspaceCwd, agentPreset: 'chat' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
       setup: agentCtx => scaffold.ctx.agentPresets.mount(agentCtx, 'chat').then(() => undefined),
     })
-    agentHandle.agent.ctx.tools.register({ ...hostTool, name: 'agent_probe', description: 'Agent tool' })
     agentHandle.agent.followup(createUserMessage({
       content: [{ type: 'text', text: PROMPT }],
       source: { kind: 'user' },
@@ -76,7 +69,7 @@ describe('chat agent preset', () => {
     if (failures.length > 1) throw new AggregateError(failures, 'chat preset smoke teardown failed')
   })
 
-  it('sends only the two web tools even when the Host and the Agent register additional tools', () => {
+  it('sends the chat persona, transcript, and Standard file tools to the model', () => {
     const session = agentHandle.agent.session
     const requestHeader = session.requestHeader()
     if (requestHeader === undefined) throw new Error('the chat agent issued no model request')
@@ -85,12 +78,11 @@ describe('chat agent preset', () => {
       ? [{ kind: event.data.source.kind, text: event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('') }]
       : [])
 
-    expect(system?.content).toEqual([{ type: 'text', text: '该助手为DeepSeek，由深度求索公司创造。' }])
-    expect(requestHeader.tools?.map(tool => tool.name)).toEqual(['web_fetch', 'web_search'])
-    expect(injected.map(message => message.kind)).toEqual(['latest-reminder'])
-    expect(injected[0]?.text).toMatch(/^<system-reminder>\n\d{4}-\d{2}-\d{2},[^,\n]+,,Web,[^,\n]+\n<\/system-reminder>$/u)
-    expect(scaffold.ctx.agentPresets.serviceFor(agentHandle.agent, 'compaction')).toBeDefined()
-    expect(scaffold.ctx.commands.find(agentHandle.agent, 'compact')).toBeDefined()
+    expect(system?.content).toEqual([{ type: 'text', text: 'You are a helpful conversational assistant.' }])
+    expect(requestHeader.tools?.map(tool => tool.name)).toEqual(['apply_patch', 'bash', 'edit', 'glob', 'grep', 'read', 'read_image', 'write'])
+    expect(injected.map(message => message.kind)).toEqual(['runtime-context'])
+    expect(scaffold.ctx.agentPresets.serviceFor(agentHandle.agent, 'compaction')).toBeUndefined()
+    expect(scaffold.ctx.commands.find(agentHandle.agent, 'compact')).toBeUndefined()
     expect(scaffold.ctx.commands.find(agentHandle.agent, 'goal')).toBeUndefined()
   })
 

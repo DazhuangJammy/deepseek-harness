@@ -3,6 +3,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { apply, inject } from '../src/client/index.ts'
 import { OfficialBrandMark, OfficialBrandName } from '../src/client/Brand.tsx'
 import { apply as hostApply } from '../src/index.ts'
@@ -20,7 +21,10 @@ const HOLES = [
   'conversation.hero.frame',
 ] as const
 
-const HERO_HOLE = 'conversation.hero.brand.mark'
+const HERO_HOLES = ['conversation.hero.brand.mark'] as const
+
+/** The Settings list this plugin contributes its brand page to. */
+const TAB_HOLE = 'settings.section'
 
 async function bench(declare = true) {
   const ctx = new Context()
@@ -30,10 +34,14 @@ async function bench(declare = true) {
   const slots = ctx.get('slots') as SlotRegistry
   const declareHoles = () => slots.register({
     name: 'root',
-    children: Object.fromEntries([...HOLES, HERO_HOLE].map(name => [name, {
-      kind: name === 'conversation.hero.frame' ? 'hoc' : 'single',
-      scope: 'root',
-    }])),
+    children: Object.fromEntries([
+      ...HOLES.map(name => [name, {
+        kind: name === 'conversation.hero.frame' ? 'hoc' : 'single',
+        scope: 'root',
+      }] as const),
+      ...HERO_HOLES.map(name => [name, { kind: 'single', scope: 'root' }] as const),
+      [TAB_HOLE, { kind: 'list', scope: 'root' }],
+    ]),
   } as never, () => null)
   const disposeHoles = declare ? declareHoles() : undefined
   return { ctx, slots, declareHoles, disposeHoles }
@@ -85,7 +93,19 @@ describe('official browser-brand plugin', () => {
     vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
     const subject = await bench()
     await subject.ctx.plugin({ inject: [...inject], apply }).await()
-    expect(subject.slots.entries(HERO_HOLE)).toHaveLength(0)
+    for (const hole of HERO_HOLES) expect(subject.slots.entries(hole)).toHaveLength(0)
+  })
+
+  // The tab label is read on every Plugins-page snapshot, and the browser
+  // plugin injects only `slots`: a label reaching for `ctx.locale` throws out
+  // of the snapshot and takes the whole tab list with it.
+  it('labels the settings tab on a host without a locale service', async () => {
+    vi.stubEnv('DSH_CLIENT_BUILD_PROFILE', 'official')
+    const subject = await bench()
+    await subject.ctx.plugin({ inject: [...inject], apply }).await()
+    const entry = subject.slots.entries(TAB_HOLE)[0]
+    expect(entry?.options.id).toBe('ui-brand-official')
+    expect(resolveSlotLabel(entry?.options.label)).toBe('Interface branding')
   })
 
   it('registers the whale as a self-contained frame layer without replacing the hero mark', async () => {
@@ -97,7 +117,7 @@ describe('official browser-brand plugin', () => {
       const [entry] = subject.slots.entries('conversation.hero.frame')
       expect(entry?.options.id).toBe('pixel-whale')
       expect(entry?.inject).toBeUndefined()
-      expect(subject.slots.entries(HERO_HOLE)).toHaveLength(0)
+      for (const hole of HERO_HOLES) expect(subject.slots.entries(hole)).toHaveLength(0)
     } finally {
       await fiber.dispose()
     }

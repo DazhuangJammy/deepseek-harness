@@ -271,6 +271,7 @@ describe('sidechat.fork', () => {
     const presets = {
       resolve: vi.fn((id?: string) => Promise.resolve({ id: id ?? 'default-preset' })),
       mount: vi.fn((_agentCtx: Context, id: string) => { order.push(`mount ${id}`); return Promise.resolve({ id }) }),
+      applyLatestExpertPromptForBranch: vi.fn(() => Promise.resolve(false)),
     }
     ctx.provide('agentPresets', presets as never)
     await ctx.sessionProjections.register(agentPresetProjectionDefinition)

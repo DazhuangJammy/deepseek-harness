@@ -15,6 +15,10 @@ describe('presetDisplayText', () => {
       name: 't:presetStandardName',
       description: 't:presetStandardDescription',
     })
+    expect(presetDisplayText({ id: 'chat' }, t)).toEqual({
+      name: 't:presetChatName',
+      description: 't:presetChatDescription',
+    })
   })
 
   it('keeps user-authored metadata untranslated', () => {

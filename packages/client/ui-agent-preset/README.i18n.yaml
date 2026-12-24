@@ -3,35 +3,44 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-agent-preset/README.md
 /:
-  en: 03dc41b8fb76229e
-  zh: a66439c4378fc6fc
+  en: 3278de201ad33089
+  zh: 51e7069b3ee387da
 /deepseek-ai-dsh-client-ui-agent-preset:
   en: e1743eaa8f8847d0
   zh: 8cf1ba5beb7ad8ed
 /deepseek-ai-dsh-client-ui-agent-preset/summary:
-  en: 405fc7224ffd6c97
-  zh: 4ff5930a4c5bc64a
+  en: eeda91ab468e3bde
+  zh: 982934226fa2f77f
 /deepseek-ai-dsh-client-ui-agent-preset/table-of-contents:
   en: d152484eb41ac6b4
-  zh: b3ad7867f23dad1c
+  zh: 09388d293f9be9cb
 /deepseek-ai-dsh-client-ui-agent-preset/use-this-package:
-  en: ccbc84ea133df394
-  zh: 50bb056b463b5f30
+  en: 83976c298c4a514d
+  zh: e707a07bd1bc145c
+/deepseek-ai-dsh-client-ui-agent-preset/use-this-package/managing-the-roster:
+  en: 083f2fbd4f728812
+  zh: 08da06855be9aa93
+/deepseek-ai-dsh-client-ui-agent-preset/use-this-package/the-conversational-entry:
+  en: 4ba0c668482d76d2
+  zh: 9cf38483cf90e38a
+/deepseek-ai-dsh-client-ui-agent-preset/use-this-package/experts:
+  en: 199d01f4d2e3f9f8
+  zh: ca3c7dbdebeb9e96
 /deepseek-ai-dsh-client-ui-agent-preset/understand-the-implementation:
-  en: c819a9b7e346eea5
-  zh: a7377a583164a9fb
+  en: d433bdc1b9a0bb58
+  zh: be45a5b6da2796c4
 /deepseek-ai-dsh-client-ui-agent-preset/further-exploration:
-  en: bbae8d79844bc481
-  zh: 4302107fd1f460e6
+  en: bd441d3d0cb668fe
+  zh: 8d9b0f12d406c121
 /deepseek-ai-dsh-client-ui-agent-preset/model-experience:
-  en: ff77436515de40ff
-  zh: 6c6a23f85ba318bc
+  en: 1b9a12596cba89b2
+  zh: 5d564781f666d2f1
 /deepseek-ai-dsh-client-ui-agent-preset/model-experience/kv-cache-effect:
-  en: 713c6916c3dd7360
-  zh: 9c582f94b926d51b
+  en: c2b779cacd88e9bd
+  zh: 2c301970034741b8
 /deepseek-ai-dsh-client-ui-agent-preset/known-limitations-and-deferred-work:
-  en: 2c5e994e86b1ae4a
-  zh: 8bc5a90d3a2133ba
+  en: 908a2f01a14ad1c5
+  zh: b08df7c2ff2a00e5
 /deepseek-ai-dsh-client-ui-agent-preset/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en: 9a841d8f018f77d1
+  zh: fb8b7bb71375e76e

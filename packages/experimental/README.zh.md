@@ -67,6 +67,9 @@ kind: "package-group"
 | [`liveshare`](liveshare/README.zh.md) | 可选 LiveShare host bundle：通过 Relay 以 `view` 或 `write` 档分享会话，派生与附件上传为独立开关 | 注入 `connection`；通过宿主 Web 资源提供查看页 |
 | [`liveshare-protocol`](liveshare-protocol/README.zh.md) | owner bundle 与 Relay 共用的线路帧与身份契约 | 库与协议，不使用 ctx key |
 | [`voice-input-bundle`](voice-input-bundle/README.zh.md) | 默认禁用的可选语音输入组合 | — |
+| [`desktop-packager`](desktop-packager/README.zh.md) | 宿主侧运行器：执行一次由人发起的免签名桌面版打包构建 | `ctx.desktopPackager` |
+| [`desktop-packager-web-profile`](desktop-packager-web-profile/README.zh.md) | 挂载桌面版打包宿主服务与浏览器界面的 opt-in Web 层 | — |
+| [`client-ui-desktop-packager`](client-ui-desktop-packager/README.zh.md) | Web 端的桌面版打包设置 tab 与 `/desktop` 命令 | — |
 | [`text-to-speech`](text-to-speech/README.zh.md) | 具名语音合成 Provider | `ctx.textToSpeech` |
 | [`text-to-speech-deepseek`](text-to-speech-deepseek/README.zh.md) | DeepSeek 云端语音合成 | — |
 | [`read-aloud`](read-aloud/README.zh.md) | 为助手回复规划分段并控速合成的 Remote | `ctx.readAloud` |

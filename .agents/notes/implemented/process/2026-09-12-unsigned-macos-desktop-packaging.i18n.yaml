@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-09-12-unsigned-macos-desktop-packaging.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-12-unsigned-macos-desktop-packaging.md
+/agent-note-unsigned-macos-desktop-packaging:
+  en: 5758d34ea3b4399b
+  zh: b94e0a927e73e678
+/agent-note-unsigned-macos-desktop-packaging/problem:
+  en: d9af7e4bb06f38df
+  zh: 9bbe6373ab965102
+/agent-note-unsigned-macos-desktop-packaging/decision:
+  en: 62ea9e375cae0b5c
+  zh: 5942f0035f6dc972
+/agent-note-unsigned-macos-desktop-packaging/consequences:
+  en: 93830a02c1b887c1
+  zh: 37955893f8998f1d
+/agent-note-unsigned-macos-desktop-packaging/alternatives-considered:
+  en: b5a0789c9bba8c4a
+  zh: bc6f8ba0d7c14625

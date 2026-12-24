@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-09-12-expert-refinement-standard-inheritance.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-12-expert-refinement-standard-inheritance.md
+/agent-note-expert-refinement-standard-inheritance:
+  en: 2a9ddf373e7ce319
+  zh: ed10e57cc924c56c
+/agent-note-expert-refinement-standard-inheritance/problem:
+  en: 1939c91d38397650
+  zh: fa333d55d758f0a4
+/agent-note-expert-refinement-standard-inheritance/decision:
+  en: f0caa97cc3ee92b9
+  zh: 843cab26656601a7
+/agent-note-expert-refinement-standard-inheritance/alternatives-considered:
+  en: ffce358c4fdd68c6
+  zh: 01c842e816b2aa51
+/agent-note-expert-refinement-standard-inheritance/consequences:
+  en: c44d1e25213a2757
+  zh: 94c681043ddced82

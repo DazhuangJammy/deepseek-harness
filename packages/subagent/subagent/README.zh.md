@@ -71,6 +71,8 @@ kind: "package-reference"
 
 根的名称始终为 `lead`。后代的完整名称是从根开始、以斜杠分隔的名称路径，不带 `lead/` 前缀，例如 `reviewer` 或 `reviewer/checker`；同级唯一的各段使完整名称在整棵树中唯一。`SubagentActivation.name` 和 `listDescendants()` 行的 `path` 字段携带完整名称。目录条目没有名称的子级及其下所有后代使用 Session id 作为名称。`namesOf(agent)` 报告在线成员及其创建者的名称。`resolveName(caller, name, signal)` 为 `lead` 或完整名称返回 Session id，只读取路径上的目录。树中不存在的其他文本原样作为 Session id 返回，因为单个词元可能就是 Session id；斜杠路径不可能是 Session id，因此指向无成员的路径以 `AGENT_NAME_NOT_FOUND` 失败。解析不授予权限：消息、中断和任务分配会对解析出的 Session id 进行授权。
 
+本地后端还可以认领一条已记录的 `promptContext` 消息，使其先于普通提示词；这要求提供方声明对应能力，spawn 与 fork 后端都已声明。
+
 ### 子级 preset
 
 进程内 spawn 接受独立的 `agentPreset`；fork 与外部后端拒绝此选项。省略选择时，本地子级加入父方当前的 preset 代际。显式 id 挂载当前可用代际，即使该 id 与父方相同。通过 [`dsh-tool-subagent`](../tool-subagent/README.zh.md#selecting-a-child-preset) 配置模型可选项，并在 [preset 组装](../../preset/agent-preset-registry/README.zh.md)中配置 persona 与工具。
@@ -131,7 +133,7 @@ kind: "package-reference"
 
 ### 提供方声明
 
-服务在创建前校验请求能力，并把执行绑定到该确切提供方实例。管理器接收绑定后的操作，而不再按名称查找提供方。本地提供方只声明 `continuable` 以及子级是否继承父级上下文。提供方继承上下文时，管理器通过父级 Session 的[只读数据视图](../../core/session-data/README.zh.md)执行 fork，保留截至最近一个已完成轮次的历史。若父级尚未完成任何轮次，子级启动时不继承历史。管理器在创建子级前捕获父级模型设置、委派权限和组合。外部提供方保留 `start()` 作为传输适配器，并保留各自的权限系统；统一管理器拥有已发布的执行。依赖后代结果的工作必须显式等待。
+服务在创建前校验请求能力，并把执行绑定到该确切提供方实例。管理器接收绑定后的操作，而不再按名称查找提供方。本地提供方只声明 `continuable` 以及子级是否继承父级上下文。提供方继承上下文时，管理器通过父级 Session 的[只读数据视图](../../core/session-data/README.zh.md)执行 fork，保留截至最近一个已完成轮次的历史。若父级尚未完成任何轮次，子级启动时不继承历史。管理器在创建子级前捕获父级模型设置、委派权限和组合。请求的 `agentPreset` 在子级创建窗口挂载，并写入子 Session header；省略时加入 parent 的在线组装。请求的 `promptContext` 消息非唤醒式注入，先于普通提示词，使两条消息按该顺序进入首个 step。外部提供方保留 `start()` 作为传输适配器，并保留各自的权限系统；统一管理器拥有已发布的执行。依赖后代结果的工作必须显式等待。
 
 外部提供方为每次执行生成新的 `SubagentRun.id`，在运行时共享的 Session id 命名空间中跨所有父级和提供方保持唯一。与驻留 Agent、Session 或 activation 冲突时，启动以 `DUPLICATE_CHILD` 拒绝，并释放新的外部句柄，不替换已有执行。
 

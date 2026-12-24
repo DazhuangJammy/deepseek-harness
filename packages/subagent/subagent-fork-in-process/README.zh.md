@@ -79,7 +79,7 @@ kind: "package-reference"
 
 ### 运行流程
 
-在 `startActivation()` 中，管理器通过 `parent.session.readonlyView().fork(childId, { at, meta, signal })` 继承截至最后一个已完成轮次的历史，再将结果交给 `agents.createFromData(data, options)`。尚无已完成轮次时，管理器用 `agents.create` 新建空白子会话。子 agent 继承父 agent 的预设。subagent 服务拒绝显式指定 `agentPreset` 的请求。提供方支持覆盖模型和限制深度。
+在 `startActivation()` 中，管理器通过 `parent.session.readonlyView().fork(childId, { at, meta, signal })` 继承截至最后一个已完成轮次的历史，再将结果交给 `agents.createFromData(data, options)`。尚无已完成轮次时，管理器用 `agents.create` 新建空白子会话。子 agent 继承父 agent 的预设。subagent 服务拒绝显式指定 `agentPreset` 的请求。提供方支持覆盖模型、提示词上下文和限制深度；管理器在普通提示词之前认领可选的已记录上下文。
 
 ### 生命周期绑定
 
@@ -108,7 +108,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-子 agent 先接收由父级已配平的已完成轮次构成的前缀，再接收一条来自父 agent 的新任务消息：`Agent <parent name> sent a message: ` 后接逐字任务内容。它加入父级的 preset 代际，由 preset 提供 persona 和工具。父级 agent 局部限制不会被复制。父级当前进行中的轮次会被排除。
+子 agent 先接收由父级已配平的已完成轮次构成的前缀、可选的已记录 `promptContext`，再接收一条来自父 agent 的新任务消息：`Agent <parent name> sent a message: ` 后接逐字任务内容。它加入父级的 preset 代际，由 preset 提供 persona 和工具。父级 agent 局部限制不会被复制。父级当前进行中的轮次会被排除。
 
 #### Token 影响
 

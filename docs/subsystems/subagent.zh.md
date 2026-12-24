@@ -31,6 +31,8 @@ interface SubagentCapabilities {
   readonly agentOptions: boolean
   /** Supports selecting a preset independently of the parent's composition. */
   readonly agentPreset: boolean
+  /** Whether a one-shot child may receive logged context before its ordinary prompt. */
+  readonly promptContext?: boolean
   readonly depthLimit: boolean
 }
 ```
@@ -79,6 +81,8 @@ interface SubagentActivation {
 }
 ```
 
+工具层根据模型输入和自身配置构建此请求，服务在 `start` 之前针对指定提供方进行校验。声明 `promptContext` 的进程内后端会在普通提示词之前认领该已记录消息；声明 `agentPreset` 的 spawn 后端会挂载指定 preset，而不是继承 parent 的在线组装。
+
 ```ts type-equiv
 /**
  * Task and optional capabilities supplied to a backend. The activation spec
@@ -101,6 +105,12 @@ interface SubagentStartRequest {
   readonly label?: string
   /** Initial task; local continuable children record it as a message from the parent agent. */
   readonly prompt: ContentBlock[]
+  /**
+   * Optional non-waking context claimed before the ordinary prompt. Providers
+   * that support it must log the supplied source and content in the child's
+   * first step so model input and transcript presentation share one record.
+   */
+  readonly promptContext?: UserMessage
   /**
    * The spawning agent. Its effective directory supplies the default cwd;
    * in-process children retain its origin, lineage, and delegation depth.

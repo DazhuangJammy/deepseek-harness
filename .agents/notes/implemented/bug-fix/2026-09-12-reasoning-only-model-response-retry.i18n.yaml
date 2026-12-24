@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for 2026-09-12-reasoning-only-model-response-retry.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-12-reasoning-only-model-response-retry.md
+/agent-note-reasoning-only-model-responses-are-retryable-failures:
+  en: 8dfab9e5c3258cec
+  zh: f7711ef6480e50c8
+/agent-note-reasoning-only-model-responses-are-retryable-failures/problem:
+  en: 6573a5aa003d486e
+  zh: 5766b2a629f39534
+/agent-note-reasoning-only-model-responses-are-retryable-failures/decision:
+  en: 07262ddf2b27da01
+  zh: d391a0d5d7d6a1f6
+/agent-note-reasoning-only-model-responses-are-retryable-failures/verification:
+  en: 65396213a8e8ecfd
+  zh: c4aa290756fef2f7
+/agent-note-reasoning-only-model-responses-are-retryable-failures/alternatives-considered:
+  en: 769cb33d804dfca4
+  zh: 3e51f54757821716
+/agent-note-reasoning-only-model-responses-are-retryable-failures/consequences:
+  en: b8ced6589d81ab72
+  zh: 23dd5456cfdad702

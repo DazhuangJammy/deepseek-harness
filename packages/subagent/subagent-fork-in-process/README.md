@@ -79,7 +79,7 @@ This backend declares that its children inherit parent context. The subagent man
 
 ### Run flow
 
-During `startActivation()`, the manager forks the parent through the last completed turn with `parent.session.readonlyView().fork(childId, { at, meta, signal })`. It passes the result to `agents.createFromData(data, options)`. If no turn has completed, it uses `agents.create` for a fresh child. The child inherits the parent's preset. The subagent service rejects an explicit `agentPreset`. The provider supports model overrides and a depth limit.
+During `startActivation()`, the manager forks the parent through the last completed turn with `parent.session.readonlyView().fork(childId, { at, meta, signal })`. It passes the result to `agents.createFromData(data, options)`. If no turn has completed, it uses `agents.create` for a fresh child. The child inherits the parent's preset. The subagent service rejects an explicit `agentPreset`. The provider supports model overrides, prompt context, and a depth limit; the manager claims the optional logged context before the ordinary prompt.
 
 ### Lifecycle binding
 
@@ -108,7 +108,7 @@ Read these pages when the package-level contract is not enough; they move from t
 
 #### What the model sees
 
-The child receives the parent's balanced completed-turn prefix, then the new task as a message from the parent agent: `Agent <parent name> sent a message: ` followed by the task content verbatim. It joins the parent's preset revision, which supplies persona and tools. Parent agent-local restrictions are not copied. The parent's current in-flight turn is excluded.
+The child receives the parent's balanced completed-turn prefix, optional logged `promptContext`, then the new task as a message from the parent agent: `Agent <parent name> sent a message: ` followed by the task content verbatim. It joins the parent's preset revision, which supplies persona and tools. Parent agent-local restrictions are not copied. The parent's current in-flight turn is excluded.
 
 #### Token effect
 

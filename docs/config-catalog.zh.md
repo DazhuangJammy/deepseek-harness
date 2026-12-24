@@ -170,7 +170,45 @@ export interface Config {
   default?: string
   /** User-selected default; edited through Settings. */
   selectedDefault: Volatile<string | undefined>
+  /**
+   * Directories scanned for locally authored experts, in precedence order.
+   *
+   * Omitted, the harness-home user root is scanned alone. Declaring any root
+   * REPLACES that list — a deployment that keeps its experts elsewhere and
+   * still wants the harness-home ones must name both — because a scan of a
+   * root the caller did not name is exactly the surprise this field removes.
+   */
+  readonly roots?: readonly PresetRoot[]
+  /** Deployment-varying limits for the expert-prompt workflow; each defaults independently. */
+  readonly experts?: Partial<ExpertConfig>
 }
+
+/** One directory scanned for preset subdirectories. */
+export interface PresetRoot {
+  /** Directory holding one subdirectory per preset; a leading `~` expands. */
+  path: string
+  /** Trust recorded on every preset discovered under this root. */
+  trust: PresetTrust
+}
+
+/** Deployment-varying limits for the expert-prompt workflow. */
+export interface ExpertConfig {
+  /** Maximum Unicode characters in an expert's display name. */
+  maxNameCharacters: number
+  /** Maximum Unicode characters in an expert's welcome message. */
+  maxWelcomeCharacters: number
+  /** Maximum UTF-8 bytes in one prompt version. */
+  maxPromptBytes: number
+  /** Maximum recent human inputs and assistant final-text answers supplied as refinement evidence. */
+  maxEvidenceMessages: number
+}
+
+/**
+ * Where a preset's composition came from. A `system` preset ships with the
+ * deployment; a `user` preset was authored locally, by a person or by an
+ * agent, and therefore carries the same trust as shell access.
+ */
+export type PresetTrust = 'system' | 'user'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-agent-preset-registry -->
 
@@ -1905,6 +1943,37 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-desktop-packager -->
+<a id="deepseek-aidsh-experimental-desktop-packager"></a>
+
+## `@deepseek-ai/dsh-experimental-desktop-packager`
+
+- `inject`: `subprocess`
+- `source`: [`packages/experimental/desktop-packager/src/types.ts`](../packages/experimental/desktop-packager/src/types.ts)
+
+```ts config-catalog
+/** Deployment-selected packaging inputs. */
+export interface Config {
+  /**
+   * Repository root holding `apps/desktop`, whose packaging script runs.
+   * Defaults to the Host process's working directory.
+   */
+  readonly repositoryRoot?: string
+  /** Reverse-DNS application identifier passed to the packaging pipeline. @default 'com.deepseek.harness.desktop' */
+  readonly appId?: string
+  /**
+   * Electron mirror forwarded as `ELECTRON_MIRROR` to the packaging pipeline.
+   * Required where the default Electron download host is unreachable.
+   */
+  readonly electronMirror?: string
+  /** Fixed packaging target. @default 'mac-arm64' */
+  readonly target?: string
+  /** Retained output-tail characters reported to the browser. @default 32768 */
+  readonly logTailChars?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-desktop-packager -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-forge -->
 <a id="deepseek-aidsh-experimental-forge"></a>
@@ -6712,6 +6781,7 @@ export interface Config {
 | `@deepseek-ai/dsh-client-ui-input-trigger` | — | [`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-jobs` | — | [`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-layout` | — | [`packages/client/ui-layout/src/index.ts`](../packages/client/ui-layout/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-learning` | — | [`packages/client/ui-learning/src/index.ts`](../packages/client/ui-learning/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | — | [`packages/client/ui-message-feedback/src/index.ts`](../packages/client/ui-message-feedback/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-model-selection` | — | [`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | — | [`packages/client/ui-open-in-app/src/index.ts`](../packages/client/ui-open-in-app/src/index.ts) |
@@ -6766,6 +6836,7 @@ export interface Config {
 | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-auto-review` | `approval` · `llm` · `permissionPresets` · `sessions` · `tools` · `workingDirectory` | [`packages/experimental/auto-review/src/index.ts`](../packages/experimental/auto-review/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-client-ui-claude-code-mods` | — | [`packages/experimental/client-ui-claude-code-mods/src/index.ts`](../packages/experimental/client-ui-claude-code-mods/src/index.ts) |
+| `@deepseek-ai/dsh-experimental-client-ui-desktop-packager` | — | [`packages/experimental/client-ui-desktop-packager/src/index.ts`](../packages/experimental/client-ui-desktop-packager/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-client-ui-voice-input` | — | [`packages/experimental/client-ui-voice-input/src/index.ts`](../packages/experimental/client-ui-voice-input/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native` | `computerUse` · `tools` · `systemPrompt` | [`packages/experimental/computer-use-cua-driver-native/src/index.ts`](../packages/experimental/computer-use-cua-driver-native/src/index.ts) |
@@ -6861,6 +6932,7 @@ export interface Config {
 | `@deepseek-ai/dsh-experimental-badge-skill-bundle` | — | [`packages/experimental/badge-skill-bundle/src/index.ts`](../packages/experimental/badge-skill-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-browser-use-runtime` | — | [`packages/experimental/browser-use-runtime/src/index.ts`](../packages/experimental/browser-use-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-cot-translation-bundle` | — | [`packages/experimental/cot-translation-bundle/src/index.ts`](../packages/experimental/cot-translation-bundle/src/index.ts) |
+| `@deepseek-ai/dsh-experimental-desktop-packager-web-profile` | — | [`packages/experimental/desktop-packager-web-profile/src/index.ts`](../packages/experimental/desktop-packager-web-profile/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-forge-bundle` | — | [`packages/experimental/forge-bundle/src/index.ts`](../packages/experimental/forge-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-inspector-profile` | — | [`packages/experimental/inspector-profile/src/index.ts`](../packages/experimental/inspector-profile/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-liveshare` | — | [`packages/experimental/liveshare/src/index.ts`](../packages/experimental/liveshare/src/index.ts) |

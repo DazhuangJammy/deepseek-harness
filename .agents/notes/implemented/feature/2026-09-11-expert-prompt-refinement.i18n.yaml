@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-09-11-expert-prompt-refinement.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-11-expert-prompt-refinement.md
+/agent-note-expert-prompt-refinement:
+  en: c202099f27a2f861
+  zh: 2d4002033ec14792
+/agent-note-expert-prompt-refinement/problem:
+  en: 3a4caf8553e9b508
+  zh: ba82f73cd47bbd57
+/agent-note-expert-prompt-refinement/decision:
+  en: 4bbea43fbab0b3b8
+  zh: d38e291fcb252e54
+/agent-note-expert-prompt-refinement/alternatives-considered:
+  en: b9193f158708b315
+  zh: 28b35ce836b674d4
+/agent-note-expert-prompt-refinement/consequences:
+  en: d2e422aa173863f2
+  zh: 0e5095089ad964ad

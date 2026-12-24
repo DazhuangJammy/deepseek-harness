@@ -67,6 +67,9 @@ Promotion requires a named product role, documented public behavior and limitati
 | [`liveshare`](liveshare/README.md) | Opt-in LiveShare host bundle: Relay-backed Session sharing at the `view` or `write` tier, with forking and attachment uploads as independent switches | injects `connection`; serves the viewer page through the Host's web resources |
 | [`liveshare-protocol`](liveshare-protocol/README.md) | Wire frames and the identity contract shared by the owner bundle and the Relay | library and protocol — no ctx key |
 | [`voice-input-bundle`](voice-input-bundle/README.md) | Default-disabled optional voice input composition | — |
+| [`desktop-packager`](desktop-packager/README.md) | Host-side runner for one human-initiated unsigned Desktop packaging build | `ctx.desktopPackager` |
+| [`desktop-packager-web-profile`](desktop-packager-web-profile/README.md) | Opt-in Web layer mounting the Desktop packager Host service and browser surfaces | — |
+| [`client-ui-desktop-packager`](client-ui-desktop-packager/README.md) | Desktop packager Settings tab and `/desktop` command for Web | — |
 | [`text-to-speech`](text-to-speech/README.md) | Named speech synthesis providers | `ctx.textToSpeech` |
 | [`text-to-speech-deepseek`](text-to-speech-deepseek/README.md) | DeepSeek cloud speech synthesis | — |
 | [`read-aloud`](read-aloud/README.md) | Segment planning and paced synthesis Remote for assistant replies | `ctx.readAloud` |

@@ -81,7 +81,7 @@ kind: "package-reference"
 
 ### 所有权与作用域
 
-子级在继承或独立选择的 preset 之下拥有自身注册作用域，不导入父方的 Agent 局部工具限制。后端在其他启动时能力之外声明 `agentPreset` 和 `agentOptions`，由 subagent manager 在创建子级时应用。
+子级在继承或独立选择的 preset 之下拥有自身注册作用域，不导入父方的 Agent 局部工具限制。后端在其他启动时能力之外声明 `agentPreset`、`promptContext` 和 `agentOptions`，由 subagent manager 在创建子级时应用。
 
 </details>
 
@@ -106,7 +106,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-全新子 agent 在新空对话中接收唯一一条用户消息，即来自父 agent 的任务：`Agent <parent name> sent a message: ` 后接逐字任务内容。默认使用父级提供方、模型、推理强度、输出 token 上限与工作目录。继承或选定的 preset 提供工具和提示词片段。不包含任何父级对话消息。
+全新子 agent 在新空对话中接收唯一一条用户消息，即来自父 agent 的任务：`Agent <parent name> sent a message: ` 后接逐字任务内容。提供 `promptContext` 时，它会紧邻该任务之前被记录并注入。默认使用父级提供方、模型、推理强度、输出 token 上限与工作目录。继承或选定的 preset 提供工具和提示词片段。不包含任何父级对话消息。
 
 #### Token 影响
 
